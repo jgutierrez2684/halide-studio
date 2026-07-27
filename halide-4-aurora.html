@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Halide Studio — Light, held still.</title>
+<meta name="description" content="Halide Studio — bilingual wedding, family, maternity, portrait and smash-cake photography in Lincoln, Crete and Southeast Nebraska. Light, held still.">
+<meta name="theme-color" content="#FBF7F4">
+<style>
+/* ================================================================
+   AURORA — Halide Studio
+   liquid light · frosted glass · a floating helix of photographs
+   ================================================================ */
+
+:root{
+  --warm:#FBF7F4;
+  --blush:#F0D4CC;
+  --peach:#F6C9A8;
+  --lilac:#D9CDE4;
+  --sage:#BFCEC0;
+  --ink:#2A2028;
+  --ink-2:rgba(42,32,40,.78);
+  --ink-3:rgba(42,32,40,.66);
+  --gold:#A8663C;
+  --gold-dk:#8C5230;
+
+  --glass:rgba(255,252,250,.50);
+  --glass-2:rgba(255,251,249,.68);
+  --glass-3:rgba(255,251,249,.86);
+  --edge:rgba(255,255,255,.80);
+  --edge-2:rgba(255,255,255,.42);
+  --hair:rgba(42,32,40,.10);
+
+  --sh-1:0 16px 38px -20px rgba(94,62,76,.40);
+  --sh-2:0 32px 76px -32px rgba(94,62,76,.48);
+  --sh-3:0 54px 110px -44px rgba(94,62,76,.52);
+
+  --sans:system-ui,-apple-system,"Segoe UI",Helvetica,"Helvetica Neue",Arial,sans-serif;
+  --serif:Georgia,"Times New Roman",Times,serif;
+
+  --pad:clamp(20px,5vw,64px);
+  --maxw:1280px;
+  --r-lg:30px;
+  --r-md:20px;
+  --r-sm:13px;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+/* smooth scrolling is applied per-click in JS (see nav handler) rather than
+   globally, so programmatic jumps stay in sync with the fixed WebGL layer */
+html{scroll-behavior:auto;-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:var(--sans);
+  color:var(--ink);
+  background:
+    radial-gradient(120% 90% at 12% 4%, #FDEFE6 0%, rgba(253,239,230,0) 58%),
+    radial-gradient(100% 80% at 88% 22%, #EFE2F0 0%, rgba(239,226,240,0) 62%),
+    radial-gradient(110% 90% at 50% 96%, #E9F0E6 0%, rgba(233,240,230,0) 60%),
+    var(--warm);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- layered canvases / overlays ---------- */
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;pointer-events:auto;touch-action:pan-y}
+#grain{
+  position:fixed;inset:-10%;z-index:60;pointer-events:none;opacity:.32;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
+}
+#flare{
+  position:fixed;top:-40vh;left:-60vw;width:220vw;height:60vh;z-index:55;pointer-events:none;opacity:0;
+  background:linear-gradient(97deg,rgba(255,255,255,0) 12%,rgba(255,238,214,.72) 38%,rgba(255,255,255,.92) 50%,rgba(240,212,204,.60) 62%,rgba(255,255,255,0) 88%);
+  filter:blur(24px);transform:rotate(-14deg);
+}
+#flare.sweep{animation:flareSweep 1500ms cubic-bezier(.22,.7,.3,1) 1}
+@keyframes flareSweep{
+  0%{opacity:0;transform:rotate(-14deg) translate3d(-24vw,-24vh,0)}
+  25%{opacity:.42}
+  100%{opacity:0;transform:rotate(-14deg) translate3d(26vw,88vh,0)}
+}
+
+/* custom cursor */
+#cur{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:70;pointer-events:none;
+  border-radius:50%;border:1px solid rgba(42,32,40,.28);
+  background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.6),rgba(255,255,255,0) 68%);
+  transition:width .28s cubic-bezier(.2,.8,.2,1),height .28s cubic-bezier(.2,.8,.2,1),margin .28s cubic-bezier(.2,.8,.2,1),opacity .3s,background .3s;
+  opacity:0}
+#cur.on{opacity:1}
+#cur.big{width:74px;height:74px;margin:-37px 0 0 -37px;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.75),rgba(246,201,168,.20) 70%)}
+@media (hover:none),(pointer:coarse){#cur{display:none}}
+
+/* ---------- glass primitives ---------- */
+.glass{
+  background:var(--glass-2);
+  border:1px solid var(--edge);
+  box-shadow:var(--sh-2), inset 0 1px 0 rgba(255,255,255,.92), inset 0 -1px 0 rgba(255,255,255,.30);
+  border-radius:var(--r-md);
+  backdrop-filter:blur(16px) saturate(1.32);
+  -webkit-backdrop-filter:blur(16px) saturate(1.32);
+}
+.glass.dense{background:var(--glass-3)}
+.glass.light{background:var(--glass)}
+/* no-backdrop-filter fallback — also the "lite" path the perf tuner switches to
+   on slow GPUs, where a live blur would cost more than it is worth */
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  .glass{background:rgba(255,251,249,.90)}
+  .glass.light{background:rgba(255,251,249,.80)}
+  .glass.dense{background:rgba(255,251,249,.94)}
+}
+body.lite .glass,body.lite .navIn,body.lite .hint,body.lite .lensCap,body.lite .placard{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+}
+body.lite .glass{background:rgba(255,251,249,.90)}
+body.lite .glass.light{background:rgba(255,251,249,.80)}
+body.lite .glass.dense{background:rgba(255,251,249,.94)}
+body.lite .navIn{background:rgba(255,251,249,.90)}
+body.lite #grain{mix-blend-mode:normal;opacity:.16}
+
+/* ---------- layout ---------- */
+.page{position:relative;z-index:2}
+.wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+section{position:relative}
+section[id],main[id]{scroll-margin-top:96px}
+.sec{padding:clamp(72px,9.5vh,120px) 0}
+
+/* ---------- type ---------- */
+h1,h2,h3,h4{margin:0;font-weight:300;letter-spacing:-.035em;line-height:1.02}
+.kicker{
+  font-size:11px;letter-spacing:.32em;text-transform:uppercase;font-weight:600;color:var(--gold-dk);
+  margin:0 0 18px;display:flex;align-items:center;gap:12px
+}
+.kicker::before{content:"";width:34px;height:1px;background:linear-gradient(90deg,var(--gold),rgba(168,102,60,0));flex:0 0 34px}
+.h-sec{font-size:clamp(46px,8.2vw,104px);font-weight:200}
+.h-sub{
+  font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em;
+  font-size:clamp(19px,2.4vw,30px);color:var(--gold);margin-top:6px;display:block
+}
+p{margin:0 0 1.05em;line-height:1.72;color:var(--ink-2)}
+.lede{font-size:clamp(16px,1.35vw,19px);line-height:1.78;max-width:60ch}
+.small{font-size:13.5px;line-height:1.66;color:var(--ink-3)}
+.serif-q{font-family:var(--serif);font-style:italic;font-weight:400}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+
+/* per-letter reveal */
+.split{display:inline-block;perspective:800px}
+.split .ch{
+  display:inline-block;transform:translate3d(0,.5em,0) rotateX(-70deg);opacity:0;filter:blur(6px);
+  transform-origin:50% 0 -.35em;transition:transform .48s cubic-bezier(.19,1,.22,1),opacity .36s ease,filter .36s ease
+}
+.in .split .ch{transform:none;opacity:1;filter:blur(0)}
+.rise{opacity:0;transform:translate3d(0,24px,0);filter:blur(4px);
+  transition:opacity .45s ease,transform .55s cubic-bezier(.19,1,.22,1),filter .45s ease}
+.in .rise,.rise.in{opacity:1;transform:none;filter:blur(0)}
+.d1{transition-delay:.07s}.d2{transition-delay:.13s}.d3{transition-delay:.19s}.d4{transition-delay:.25s}
+
+/* ---------- buttons ---------- */
+.btn{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:15px 30px;border-radius:999px;font:inherit;font-size:13px;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;text-decoration:none;cursor:pointer;border:1px solid var(--edge);
+  background:rgba(255,251,249,.80);color:var(--ink);overflow:hidden;
+  box-shadow:var(--sh-1), inset 0 1px 0 rgba(255,255,255,.95);
+  transition:box-shadow .45s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.2,.8,.2,1),background .4s;
+  transform-style:preserve-3d
+}
+.btn .lbl{display:block;transition:transform .28s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.btn::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .45s;
+  background:linear-gradient(115deg,rgba(255,255,255,0) 25%,rgba(255,255,255,.8) 48%,rgba(255,255,255,0) 72%)}
+.btn:hover{box-shadow:var(--sh-2), inset 0 1px 0 rgba(255,255,255,.95)}
+.btn:hover::after{opacity:1}
+.btn.solid{background:linear-gradient(135deg,#2E2430,#43323E);color:#FDF6F1;border-color:rgba(42,32,40,.35);
+  box-shadow:0 18px 44px -18px rgba(52,34,44,.72), inset 0 1px 0 rgba(255,255,255,.20)}
+.btn.solid:hover{box-shadow:0 26px 60px -20px rgba(52,34,44,.78), inset 0 1px 0 rgba(255,255,255,.24)}
+.btn.sm{padding:11px 20px;font-size:11px}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;width:calc(100% - 24px);max-width:1320px}
+.navIn{
+  display:flex;align-items:center;gap:18px;padding:9px 10px 9px 20px;border-radius:999px;
+  background:rgba(255,251,249,.66);border:1px solid var(--edge);
+  box-shadow:0 14px 40px -20px rgba(94,62,76,.45), inset 0 1px 0 rgba(255,255,255,.95);
+  backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35);
+  transition:background .5s,box-shadow .5s
+}
+.nav.stuck .navIn{background:rgba(255,251,249,.86);box-shadow:0 20px 52px -22px rgba(94,62,76,.55), inset 0 1px 0 rgba(255,255,255,.95)}
+.brand{display:flex;align-items:baseline;gap:9px;text-decoration:none;white-space:nowrap;margin-right:auto}
+.brand b{font-weight:400;font-size:16.5px;letter-spacing:.30em;text-transform:uppercase}
+.brand i{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--gold);letter-spacing:.02em}
+.navLinks{display:flex;align-items:center;gap:2px;list-style:none;margin:0;padding:0}
+.navLinks a{
+  position:relative;display:block;padding:9px 12px;border-radius:999px;text-decoration:none;
+  font-size:12.5px;letter-spacing:.04em;color:var(--ink-2);transition:color .3s,background .3s;white-space:nowrap
+}
+.navLinks a:hover,.navLinks a.act{color:var(--ink);background:rgba(255,255,255,.62)}
+.navBtns{display:flex;gap:8px;align-items:center}
+.burger{display:none;width:44px;height:44px;border-radius:999px;border:1px solid var(--edge);
+  background:rgba(255,255,255,.55);cursor:pointer;align-items:center;justify-content:center;flex-direction:column;gap:5px}
+.burger span{display:block;width:17px;height:1.5px;background:var(--ink);border-radius:2px;transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.burger.x span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.burger.x span:nth-child(2){opacity:0}
+.burger.x span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+
+.sheet{
+  position:fixed;inset:0;z-index:49;display:none;padding:96px 22px 30px;
+  background:rgba(252,246,242,.94);backdrop-filter:blur(26px) saturate(1.4);-webkit-backdrop-filter:blur(26px) saturate(1.4);
+  overflow-y:auto;perspective:900px
+}
+.sheet.open{display:block}
+.sheet ul{list-style:none;margin:0;padding:0}
+.sheet li{border-bottom:1px solid var(--hair);opacity:0;transform:translate3d(0,22px,0) rotateX(-30deg);
+  animation:sheetIn .6s cubic-bezier(.19,1,.22,1) forwards}
+.sheet a{display:flex;align-items:baseline;gap:12px;padding:16px 4px;text-decoration:none;font-size:25px;font-weight:200;letter-spacing:-.02em}
+.sheet a em{font-family:var(--serif);font-size:13px;color:var(--gold);font-style:italic}
+@keyframes sheetIn{to{opacity:1;transform:none}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;padding:130px 0 80px}
+.heroGrid{display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(24px,4vw,64px);align-items:center;width:100%}
+.heroCopy{position:relative;z-index:3}
+.wordmark{
+  font-size:clamp(50px,8.4vw,120px);font-weight:200;letter-spacing:-.045em;line-height:.94;
+  margin:0 0 4px;transform-style:preserve-3d;perspective:900px
+}
+.wordmark .w{display:inline-block;transform-style:preserve-3d}
+.wordmark .ch{display:inline-block;will-change:transform;transform-style:preserve-3d}
+.wordmark .th{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.005em;font-size:.60em;color:var(--gold)}
+.heroTag{font-size:clamp(16.5px,1.6vw,22px);color:var(--ink-2);max-width:44ch;line-height:1.62;margin:22px 0 10px;font-weight:300}
+.heroTag b{font-weight:500;color:var(--ink)}
+.heroEs{font-family:var(--serif);font-style:italic;color:var(--gold);font-size:clamp(16px,1.5vw,20px);margin:0 0 28px}
+.heroCtas{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.heroMeta{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;font-size:11.5px;
+  letter-spacing:.06em;color:var(--ink-2);background:rgba(255,255,255,.60);border:1px solid var(--edge-2)}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex:0 0 6px}
+
+/* the glass lens */
+.lens{
+  position:relative;aspect-ratio:4/5;width:100%;max-width:500px;margin-left:auto;border-radius:220px 220px 26px 26px;
+  overflow:hidden;border:1px solid var(--edge);
+  box-shadow:var(--sh-3), inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 60px rgba(255,255,255,.35);
+  background:rgba(255,251,249,.30);
+  transform-style:preserve-3d;will-change:transform
+}
+.lens .stage{position:absolute;inset:0;pointer-events:none;border-radius:0;border:0;background:none;box-shadow:none;height:auto;display:block}
+.lens img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.lens::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(150deg,rgba(255,255,255,.40) 0%,rgba(255,255,255,0) 34%,rgba(255,255,255,0) 66%,rgba(246,201,168,.24) 100%)
+}
+.lensCap{
+  position:absolute;left:16px;right:16px;bottom:16px;padding:12px 16px;border-radius:14px;z-index:3;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase
+}
+.lensCap em{font-family:var(--serif);font-style:italic;text-transform:none;letter-spacing:0;font-size:13px;color:var(--gold)}
+.scrollCue{position:absolute;left:var(--pad);bottom:26px;display:flex;align-items:center;gap:12px;font-size:10.5px;
+  letter-spacing:.3em;text-transform:uppercase;color:var(--ink-3);z-index:3}
+.scrollCue .bar{width:1px;height:44px;background:linear-gradient(180deg,rgba(42,32,40,.30),rgba(42,32,40,0));position:relative;overflow:hidden}
+.scrollCue .bar::after{content:"";position:absolute;left:0;top:-44px;width:1px;height:44px;background:linear-gradient(180deg,rgba(185,120,78,0),var(--gold));animation:cue 2.4s ease-in-out infinite}
+@keyframes cue{0%{transform:translateY(0)}60%,100%{transform:translateY(88px)}}
+
+/* ---------- about ---------- */
+.aboutGrid{display:grid;grid-template-columns:.84fr 1.16fr;gap:clamp(26px,4.5vw,70px);align-items:center}
+.portrait{position:relative;border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--edge);
+  box-shadow:var(--sh-3);transform-style:preserve-3d;will-change:transform;background:#efe6e2}
+.portrait img{display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:cover}
+.portrait figcaption{position:absolute;left:14px;bottom:14px;right:14px;padding:10px 14px;border-radius:12px;
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.aboutCard{padding:clamp(26px,3.4vw,48px)}
+.trust{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding:0;list-style:none}
+.trust li{font-size:11.5px;letter-spacing:.08em;padding:8px 14px;border-radius:999px;
+  background:rgba(255,255,255,.62);border:1px solid var(--edge-2);color:var(--ink-2)}
+.trust li.es{background:linear-gradient(120deg,rgba(246,201,168,.7),rgba(217,205,228,.7));color:#3A2A2E;font-weight:600}
+.statRow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+.stat{padding:16px 14px;border-radius:var(--r-sm);text-align:center}
+.stat b{display:block;font-size:26px;font-weight:200;letter-spacing:-.02em}
+.stat span{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-top:5px}
+
+/* ---------- galleries ---------- */
+.galHead{display:flex;justify-content:space-between;align-items:flex-end;gap:26px;flex-wrap:wrap;margin-bottom:clamp(20px,3vw,40px)}
+.galHead .txt{max-width:58ch}
+.galHead .desc{margin-top:16px;margin-bottom:0}
+.stageWrap{position:relative}
+.stage{
+  position:relative;height:min(74vh,640px);border-radius:var(--r-lg);pointer-events:none;
+  border:1px solid rgba(255,255,255,.45);
+  background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.02) 55%,rgba(255,255,255,.18));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6)
+}
+.stage .hint{
+  position:absolute;left:50%;bottom:14px;transform:translateX(-50%);pointer-events:none;
+  padding:8px 16px;border-radius:999px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--ink-3);background:rgba(255,255,255,.66);border:1px solid var(--edge-2);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:nowrap
+}
+.placard{
+  position:absolute;left:18px;top:18px;padding:12px 18px;border-radius:14px;z-index:4;pointer-events:none;
+  font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2)
+}
+.placard b{display:block;font-family:var(--serif);font-style:italic;font-size:15px;letter-spacing:0;
+  text-transform:none;color:var(--ink);font-weight:400;margin-top:3px}
+.galFoot{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-top:24px}
+
+/* fallback / mobile grid */
+.grid{display:none;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.grid.on{display:grid}
+.grid button{
+  position:relative;padding:0;border:1px solid var(--edge);border-radius:var(--r-md);overflow:hidden;cursor:pointer;
+  background:rgba(255,255,255,.5);box-shadow:var(--sh-1);display:block;width:100%;
+  transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s;transform-style:preserve-3d
+}
+.grid button:hover{transform:translateY(-5px) scale(1.012);box-shadow:var(--sh-2)}
+.grid img{display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:cover}
+.grid button::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);background:linear-gradient(170deg,rgba(255,255,255,.18),rgba(255,255,255,0) 40%)}
+
+/* ---------- packages ---------- */
+.slabWrap{perspective:1500px}
+.slabs{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.8vw,26px);transform-style:preserve-3d;align-items:stretch}
+.slab{
+  position:relative;padding:clamp(24px,2.6vw,38px) clamp(20px,2.2vw,32px);border-radius:var(--r-lg);
+  display:flex;flex-direction:column;transform-style:preserve-3d;will-change:transform
+}
+.slab .tier{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.slab h3{font-size:clamp(28px,3vw,40px);font-weight:200}
+.slab .es{font-family:var(--serif);font-style:italic;color:var(--ink-3);font-size:15.5px;letter-spacing:.01em;margin-top:6px;display:block}
+.slab .price{font-size:clamp(30px,3.2vw,44px);font-weight:200;letter-spacing:-.03em;margin:20px 0 4px}
+.slab ul{list-style:none;margin:18px 0 24px;padding:0;flex:1}
+.slab li{position:relative;padding:9px 0 9px 24px;font-size:14px;color:var(--ink-2);border-bottom:1px solid var(--hair)}
+.slab li:last-child{border-bottom:0}
+.slab li::before{content:"";position:absolute;left:2px;top:16px;width:8px;height:8px;border-radius:50%;
+  background:linear-gradient(135deg,var(--peach),var(--lilac));box-shadow:0 0 0 3px rgba(255,255,255,.7)}
+.slab.feat{background:var(--glass-3)}
+.slab .tag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);white-space:nowrap;
+  padding:6px 16px;border-radius:999px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;
+  background:linear-gradient(120deg,#F6C9A8,#F0D4CC 50%,#D9CDE4);color:#3A2A2E;border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 8px 22px -10px rgba(94,62,76,.5)}
+.finePrint{margin-top:24px;text-align:center}
+
+/* ---------- process ---------- */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.6vw,20px);perspective:1400px}
+.step{padding:clamp(22px,2.4vw,32px);border-radius:var(--r-md);transform-style:preserve-3d;will-change:transform;position:relative}
+.step .n{font-size:50px;font-weight:200;letter-spacing:-.04em;
+  background:linear-gradient(140deg,#B9784E,#C98494 45%,#8F80B4);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:#B9784E;line-height:1;margin-bottom:14px}
+.step h3{font-size:19px;font-weight:500;letter-spacing:-.01em;margin-bottom:8px}
+.step h3 em{display:block;font-family:var(--serif);font-size:13px;color:var(--gold);font-weight:400;margin-top:3px}
+.step p{font-size:14px;margin:0}
+
+/* ---------- testimonials ---------- */
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.8vw,24px);perspective:1400px}
+.quote{padding:clamp(24px,2.6vw,36px);border-radius:var(--r-lg);display:flex;flex-direction:column;
+  transform-style:preserve-3d;will-change:transform}
+.quote .mark{font-family:var(--serif);font-size:60px;line-height:.6;color:var(--peach);margin-bottom:10px}
+.quote blockquote{margin:0 0 auto;font-family:var(--serif);font-style:italic;font-size:clamp(17px,1.5vw,20px);
+  line-height:1.62;color:var(--ink)}
+.quote .who{margin:24px 0 0;padding-top:16px;border-top:1px solid var(--hair);font-size:11.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.quote .who b{display:block;color:var(--ink);font-weight:600;letter-spacing:.1em;margin-bottom:4px}
+
+/* ---------- faq ---------- */
+.faq{max-width:900px;margin:0 auto}
+.faq details{border-radius:var(--r-md);margin-bottom:12px;overflow:hidden}
+.faq summary{list-style:none;cursor:pointer;padding:22px 26px;display:flex;align-items:center;gap:18px;
+  font-size:clamp(16px,1.5vw,19px);font-weight:400;letter-spacing:-.01em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .pl{margin-left:auto;position:relative;width:16px;height:16px;flex:0 0 16px}
+.faq summary .pl::before,.faq summary .pl::after{content:"";position:absolute;background:var(--gold);border-radius:2px;
+  transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.faq summary .pl::before{left:0;top:7.25px;width:16px;height:1.5px}
+.faq summary .pl::after{left:7.25px;top:0;width:1.5px;height:16px}
+.faq details[open] summary .pl::after{transform:rotate(90deg) scaleX(0)}
+.faq .ans{padding:0 26px 24px 26px}
+.faq .ans p{margin:0;font-size:15px}
+.faq summary .qn{font-family:var(--serif);font-style:italic;color:var(--gold);font-size:14px;flex:0 0 auto}
+
+/* ---------- contact ---------- */
+.contactGrid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(20px,3vw,40px);align-items:start}
+.formCard{padding:clamp(24px,3vw,42px);border-radius:var(--r-lg)}
+.fRow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{margin-bottom:14px;position:relative}
+.field label{display:block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);margin-bottom:7px}
+.field input,.field select,.field textarea{
+  width:100%;font:inherit;font-size:15px;color:var(--ink);padding:13px 15px;border-radius:12px;
+  border:1px solid rgba(42,32,40,.14);background:rgba(255,255,255,.70);
+  transition:border-color .3s,box-shadow .3s,background .3s;-webkit-appearance:none;appearance:none
+}
+.field select{background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);
+  background-position:calc(100% - 19px) calc(1em + 3px),calc(100% - 14px) calc(1em + 3px);
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.field textarea{resize:vertical;min-height:104px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold);
+  background:rgba(255,255,255,.94);box-shadow:0 0 0 4px rgba(246,201,168,.32)}
+.field .err{display:none;font-size:11.5px;color:#9E3B4A;margin-top:6px;letter-spacing:.03em}
+.field.bad input,.field.bad select,.field.bad textarea{border-color:rgba(158,59,74,.55);background:rgba(255,246,246,.88)}
+.field.bad .err{display:block}
+.formNote{font-size:11.5px;color:var(--ink-3);margin:14px 0 0;line-height:1.6}
+.ok{display:none;text-align:center;padding:44px 20px}
+.ok.on{display:block;animation:okIn .8s cubic-bezier(.19,1,.22,1)}
+@keyframes okIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.ok .ring{width:74px;height:74px;margin:0 auto 20px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--peach),var(--lilac));color:#fff;font-size:31px;
+  box-shadow:0 18px 40px -16px rgba(94,62,76,.5)}
+.ok h3{font-size:30px;font-weight:200;margin-bottom:10px}
+form.sent .formBody{display:none}
+
+.reach{display:flex;flex-direction:column;gap:12px}
+.reachCard{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:var(--r-md);text-decoration:none;
+  transform-style:preserve-3d;will-change:transform}
+.reachCard .ic{width:44px;height:44px;flex:0 0 44px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,rgba(246,201,168,.8),rgba(217,205,228,.8));border:1px solid rgba(255,255,255,.85)}
+.reachCard .ic svg{width:20px;height:20px;fill:none;stroke:#4A3540;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.reachCard .tx{min-width:0}
+.reachCard .tx b{display:block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+.reachCard .tx span{display:block;font-size:16px;margin-top:3px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.mapNote{padding:18px 20px;border-radius:var(--r-md);font-size:13px;line-height:1.65;color:var(--ink-2)}
+
+/* ---------- footer ---------- */
+footer{padding:clamp(40px,6vw,70px) 0 34px;position:relative}
+.fGrid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:clamp(22px,3vw,48px);padding-bottom:34px}
+.fBrand b{font-size:22px;font-weight:300;letter-spacing:.26em;text-transform:uppercase;display:block}
+.fBrand i{font-family:var(--serif);font-style:italic;color:var(--gold);font-size:14px}
+.fCol h4{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-3);margin-bottom:14px;font-weight:500}
+.fCol ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.fCol a{font-size:14px;text-decoration:none;color:var(--ink-2);transition:color .3s}
+.fCol a:hover{color:var(--gold)}
+.fBar{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:22px;border-top:1px solid var(--hair);
+  font-size:11.5px;color:var(--ink-3);letter-spacing:.04em}
+
+/* sticky CTA */
+.sticky{position:fixed;right:18px;bottom:18px;z-index:48;display:flex;gap:10px;align-items:center;
+  transform:translateY(160%);transition:transform .7s cubic-bezier(.19,1,.22,1)}
+.sticky.on{transform:none}
+.sticky .btn{box-shadow:0 22px 50px -18px rgba(52,34,44,.7)}
+.wa{width:52px;height:52px;flex:0 0 52px;border-radius:999px;display:flex;align-items:center;justify-content:center;text-decoration:none;
+  background:linear-gradient(135deg,#5FBF7E,#3FA463);border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 16px 36px -14px rgba(40,110,68,.7)}
+.wa svg{width:24px;height:24px;fill:#fff}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:clamp(14px,3vw,40px);
+  background:rgba(250,244,240,.80);backdrop-filter:blur(26px) saturate(1.3);-webkit-backdrop-filter:blur(26px) saturate(1.3)}
+.lb.on{display:flex;animation:lbIn .45s ease}
+@keyframes lbIn{from{opacity:0}to{opacity:1}}
+.lbBox{position:relative;max-width:min(1080px,94vw);max-height:88vh;border-radius:var(--r-lg);overflow:hidden;
+  border:1px solid var(--edge);box-shadow:var(--sh-3);background:rgba(255,255,255,.4);
+  display:flex;flex-direction:column;animation:lbUp .55s cubic-bezier(.19,1,.22,1)}
+@keyframes lbUp{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+.lbBox img{display:block;max-width:100%;max-height:76vh;width:auto;height:auto;object-fit:contain;background:#EFE7E4;margin:0 auto}
+.lbBar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;
+  background:rgba(255,251,249,.86);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+.lbNav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--edge);background:rgba(255,251,249,.82);display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:var(--sh-1);color:var(--ink);z-index:3}
+.lbNav:hover{background:rgba(255,255,255,.97)}
+.lbPrev{left:12px}.lbNext{right:12px}
+.lbClose{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:999px;cursor:pointer;z-index:4;
+  border:1px solid var(--edge);background:rgba(255,251,249,.82);display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--ink);font-size:18px;line-height:1}
+.lbNav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .navLinks a{padding:9px 9px;font-size:11.5px}
+}
+@media (max-width:1080px){
+  .navLinks{display:none}
+  .burger{display:flex}
+  .heroGrid{grid-template-columns:1fr;gap:34px}
+  .lens{margin:0 auto;max-width:380px}
+  .aboutGrid{grid-template-columns:1fr}
+  .slabs{grid-template-columns:1fr}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .quotes{grid-template-columns:1fr}
+  .contactGrid{grid-template-columns:1fr}
+  .fGrid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:780px){
+  :root{--r-lg:22px;--r-md:16px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .stage{display:none}
+  .brand i{display:none}
+  .heroCtas .btn{flex:1 1 100%}
+  .fRow{grid-template-columns:1fr}
+  .statRow{gap:8px}
+  .stat b{font-size:21px}
+  .sticky{right:12px;bottom:12px}
+  .sticky .btn{padding:13px 18px;font-size:10.5px}
+  .scrollCue{display:none}
+  #grain{opacity:.22}
+  .lbBox img{max-height:66vh}
+}
+@media (max-width:520px){
+  .fGrid{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .split .ch,.rise{opacity:1!important;transform:none!important;filter:none!important}
+  #flare{display:none}
+}
+</style>
+</head>
+<body>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="grain" aria-hidden="true"></div>
+<div id="flare" aria-hidden="true"></div>
+<div id="cur" aria-hidden="true"></div>
+
+<!-- ============================ NAV ============================ -->
+<header class="nav" id="nav">
+  <div class="navIn">
+    <a class="brand" href="#top"><b>Halide</b><i>studio</i></a>
+    <nav aria-label="Primary">
+      <ul class="navLinks">
+        <li><a href="#estudio">Estudio</a></li>
+        <li><a href="#bodas">Bodas</a></li>
+        <li><a href="#familiar">Familiar</a></li>
+        <li><a href="#maternidad">Maternidad</a></li>
+        <li><a href="#retratos">Retratos</a></li>
+        <li><a href="#smashcake">Smash Cake</a></li>
+        <li><a href="#inversion">Inversión</a></li>
+      </ul>
+    </nav>
+    <div class="navBtns">
+      <a class="btn sm solid magnet" href="#contacto"><span class="lbl">Reservar</span></a>
+      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="sheet">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Menu">
+  <ul>
+    <li><a href="#estudio">Estudio <em>The studio</em></a></li>
+    <li><a href="#bodas">Bodas <em>Weddings</em></a></li>
+    <li><a href="#familiar">Familiar <em>Family</em></a></li>
+    <li><a href="#maternidad">Maternidad <em>Maternity</em></a></li>
+    <li><a href="#retratos">Retratos <em>Portraits</em></a></li>
+    <li><a href="#smashcake">Smash Cake <em>First birthday</em></a></li>
+    <li><a href="#inversion">Inversión <em>Investment</em></a></li>
+    <li><a href="#proceso">Proceso <em>How it works</em></a></li>
+    <li><a href="#faq">Preguntas <em>FAQ</em></a></li>
+    <li><a href="#contacto">Contacto <em>Book a session</em></a></li>
+  </ul>
+  <p class="small" style="margin-top:28px">Se habla español · Lincoln · Crete · Southeast Nebraska</p>
+</div>
+
+<main class="page" id="top">
+
+<!-- ============================ HERO ============================ -->
+<section class="hero" aria-label="Halide Studio">
+  <div class="wrap">
+    <div class="heroGrid">
+      <div class="heroCopy">
+        <p class="kicker rise">Lincoln · Crete · Southeast Nebraska</p>
+        <h1 class="wordmark" id="wordmark" aria-label="Halide Studio">
+          <span class="w" data-word="HALIDE"></span><br><span class="w th" data-word="studio"></span>
+        </h1>
+        <p class="heroTag rise d1"><b>Light, held still.</b> Warm, unhurried photography for the people you love — weddings, families, maternity, portraits and first-birthday chaos.</p>
+        <p class="heroEs rise d2">Momentos que se quedan.</p>
+        <div class="heroCtas rise d3">
+          <a class="btn solid magnet" href="#contacto"><span class="lbl">Book a session</span></a>
+          <a class="btn magnet" href="#bodas"><span class="lbl">See the work</span></a>
+        </div>
+        <div class="heroMeta rise d4">
+          <span class="chip"><i class="dot"></i>Se habla español</span>
+          <span class="chip"><i class="dot"></i>Bilingual sessions</span>
+          <span class="chip"><i class="dot"></i>Fully insured · family-run</span>
+        </div>
+      </div>
+      <div class="heroArt rise d2">
+        <figure class="lens tilt" id="lens" data-tilt="9" style="margin:0">
+          <img id="lensFallback" src="assets/hero-1.jpg" alt="Black-and-white studio portrait holding a single magenta flower">
+          <div class="stage" id="stage-hero" data-stage="hero"></div>
+          <figcaption class="lensCap glass light"><span>Retrato · No. 01</span><em>silver halide</em></figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+  <div class="scrollCue" aria-hidden="true"><span class="bar"></span><span>Scroll</span></div>
+</section>
+
+<!-- ============================ ABOUT ============================ -->
+<section class="sec reveal" id="estudio" aria-labelledby="estudio-h">
+  <div class="wrap">
+    <div class="aboutGrid">
+      <figure class="portrait tilt" data-tilt="7" style="margin:0">
+        <img src="assets/retratos-1.jpg" alt="Portrait from a Halide Studio session, warm window light on a deep backdrop" loading="lazy">
+        <figcaption class="glass light">Behind the camera</figcaption>
+      </figure>
+      <div class="aboutCard glass dense">
+        <p class="kicker">El estudio · The studio</p>
+        <h2 class="h-sec" id="estudio-h" style="font-size:clamp(34px,4.8vw,60px)"><span class="split" data-split="Hola — I'm glad you're here."></span></h2>
+        <p class="lede" style="margin-top:24px">Halide Studio is a small, family-run photography studio in Southeast Nebraska. I photograph the way I'd want my own family photographed: slowly, warmly, with a lot of laughing and very little posing. We chase golden hour, we let the toddlers run, and we keep the moments that actually felt like something.</p>
+        <p class="lede">Sessions are bilingual — <span class="serif-q">en español o en inglés, como te sientas más cómoda.</span> Every gallery is hand-edited, delivered online, and yours to print forever.</p>
+        <p class="small"><em>A silver halide is the tiny light-sensitive crystal in film — the literal thing that catches light and holds on to it. That felt like the right name for what we do here.</em></p>
+        <ul class="trust">
+          <li class="es">Se habla español</li>
+          <li>Newborn-safe posing</li>
+          <li>Fully insured</li>
+          <li>Family-run studio</li>
+          <li>Travel welcome</li>
+        </ul>
+        <div class="statRow">
+          <div class="stat glass light"><b>5</b><span>Session types</span></div>
+          <div class="stat glass light"><b>2</b><span>Languages</span></div>
+          <div class="stat glass light"><b>2–3</b><span>Week delivery</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ GALLERIES ============================ -->
+<section class="sec reveal gal" id="bodas" aria-labelledby="bodas-h">
+  <div class="wrap">
+    <div class="galHead">
+      <div class="txt">
+        <p class="kicker">Galería 01 · El gran día</p>
+        <h2 class="h-sec" id="bodas-h"><span class="split" data-split="Bodas"></span><span class="h-sub">Weddings</span></h2>
+        <p class="lede desc">Bright civic halls, long tables, and the ten seconds before the doors open. I shoot weddings documentary-first — quiet in the corners, close for the vows — then bring everyone together for the portraits your mother will actually frame.</p>
+      </div>
+      <a class="btn magnet" href="#contacto"><span class="lbl">Check your date</span></a>
+    </div>
+    <div class="stageWrap">
+      <div class="stage" data-stage="boda">
+        <div class="placard glass light"><span>Helix 01</span><b>Nine frames · Bodas</b></div>
+        <div class="hint">Drag to spin · click a photo to open</div>
+      </div>
+      <div class="grid" data-grid="boda"></div>
+    </div>
+    <div class="galFoot">
+      <p class="small" style="margin:0">Full-day and half-day coverage · second shooter available · engagement sessions.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec reveal gal" id="familiar" aria-labelledby="familiar-h">
+  <div class="wrap">
+    <div class="galHead">
+      <div class="txt">
+        <p class="kicker">Galería 02 · La familia</p>
+        <h2 class="h-sec" id="familiar-h"><span class="split" data-split="Familiar"></span><span class="h-sub">Family</span></h2>
+        <p class="lede desc">Nobody says "cheese." We walk, we tickle, we let the little one hide behind a knee for the first ten minutes — and somewhere in there the real picture happens. Studio backdrops or golden fields, whichever suits your people.</p>
+      </div>
+      <a class="btn magnet" href="#contacto"><span class="lbl">Plan a family session</span></a>
+    </div>
+    <div class="stageWrap">
+      <div class="stage" data-stage="familiar">
+        <div class="placard glass light"><span>Helix 02</span><b>Eight frames · Familiar</b></div>
+        <div class="hint">Drag to spin · click a photo to open</div>
+      </div>
+      <div class="grid" data-grid="familiar"></div>
+    </div>
+    <div class="galFoot">
+      <p class="small" style="margin:0">Extended family welcome · pets welcome · outfit guide sent before every session.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec reveal gal" id="maternidad" aria-labelledby="maternidad-h">
+  <div class="wrap">
+    <div class="galHead">
+      <div class="txt">
+        <p class="kicker">Galería 03 · La espera</p>
+        <h2 class="h-sec" id="maternidad-h"><span class="split" data-split="Maternidad"></span><span class="h-sub">Maternity</span></h2>
+        <p class="lede desc">Golden hour by the water, flowing fabric, and that particular light that only lasts twenty minutes. Best booked between 30 and 36 weeks — gowns and wraps live in the studio, so there's no shopping to do.</p>
+      </div>
+      <a class="btn magnet" href="#contacto"><span class="lbl">Reserve your window</span></a>
+    </div>
+    <div class="stageWrap">
+      <div class="stage" data-stage="maternidad">
+        <div class="placard glass light"><span>Helix 03</span><b>Nine frames · Maternidad</b></div>
+        <div class="hint">Drag to spin · click a photo to open</div>
+      </div>
+      <div class="grid" data-grid="maternidad"></div>
+    </div>
+    <div class="galFoot">
+      <p class="small" style="margin:0">Client wardrobe included · partners and siblings encouraged · newborn add-on available.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec reveal gal" id="retratos" aria-labelledby="retratos-h">
+  <div class="wrap">
+    <div class="galHead">
+      <div class="txt">
+        <p class="kicker">Galería 04 · La mirada</p>
+        <h2 class="h-sec" id="retratos-h"><span class="split" data-split="Retratos"></span><span class="h-sub">Portraits</span></h2>
+        <p class="lede desc">Classic studio work on deep navy and rich brown — quinceañeras, seniors, headshots, and the black-and-white frames you keep forever. One light, one lens, and enough time to stop performing for the camera.</p>
+      </div>
+      <a class="btn magnet" href="#contacto"><span class="lbl">Book a portrait</span></a>
+    </div>
+    <div class="stageWrap">
+      <div class="stage" data-stage="retratos">
+        <div class="placard glass light"><span>Helix 04</span><b>Nine frames · Retratos</b></div>
+        <div class="hint">Drag to spin · click a photo to open</div>
+      </div>
+      <div class="grid" data-grid="retratos"></div>
+    </div>
+    <div class="galFoot">
+      <p class="small" style="margin:0">Studio or on-location · hair &amp; makeup referrals · retouching included.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec reveal gal" id="smashcake" aria-labelledby="smash-h">
+  <div class="wrap">
+    <div class="galHead">
+      <div class="txt">
+        <p class="kicker">Galería 05 · El primer año</p>
+        <h2 class="h-sec" id="smash-h"><span class="split" data-split="Smash Cake"></span><span class="h-sub">First birthday</span></h2>
+        <p class="lede desc">Blush sets, one very small human, and one very doomed cake. We build the backdrop, you bring the outfit, and we photograph the whole arc — curiosity, suspicion, and total frosting-covered joy. Bring a change of clothes.</p>
+      </div>
+      <a class="btn magnet" href="#contacto"><span class="lbl">Celebrate year one</span></a>
+    </div>
+    <div class="stageWrap">
+      <div class="stage" data-stage="smashcake">
+        <div class="placard glass light"><span>Helix 05</span><b>Seven frames · Smash Cake</b></div>
+        <div class="hint">Drag to spin · click a photo to open</div>
+      </div>
+      <div class="grid" data-grid="smashcake"></div>
+    </div>
+    <div class="galFoot">
+      <p class="small" style="margin:0">Cake and set styling included · milestone mini-sessions at 6 and 9 months.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ PACKAGES ============================ -->
+<section class="sec reveal" id="inversion" aria-labelledby="inv-h">
+  <div class="wrap">
+    <div style="text-align:center;max-width:720px;margin:0 auto clamp(34px,4.5vw,60px)">
+      <p class="kicker" style="justify-content:center">Inversión · Investment</p>
+      <h2 class="h-sec" id="inv-h" style="font-size:clamp(40px,6.4vw,80px)"><span class="split" data-split="Three ways in."></span></h2>
+      <p class="lede" style="margin:20px auto 0">Simple, honest pricing. Every session includes the pre-session guide, a private online gallery, and full print rights — no upsell at the reveal.</p>
+    </div>
+    <div class="slabWrap">
+      <div class="slabs">
+        <article class="slab glass tilt" data-tilt="6" data-z="-40">
+          <span class="tier">01 · Mini</span>
+          <h3>La Sesión<span class="es">The session</span></h3>
+          <div class="price">$295</div>
+          <ul>
+            <li>45 minutes</li>
+            <li>1 location</li>
+            <li>20 edited images</li>
+            <li>Private online gallery</li>
+            <li>Print release included</li>
+          </ul>
+          <a class="btn magnet" href="#contacto"><span class="lbl">Choose La Sesión</span></a>
+        </article>
+        <article class="slab glass feat tilt" data-tilt="6" data-z="34">
+          <span class="tag">Most booked</span>
+          <span class="tier">02 · Signature</span>
+          <h3>La Historia<span class="es">The story</span></h3>
+          <div class="price">$495</div>
+          <ul>
+            <li>90 minutes</li>
+            <li>2 looks or 2 locations</li>
+            <li>60 edited images</li>
+            <li>Private online gallery</li>
+            <li>$75 print credit</li>
+          </ul>
+          <a class="btn solid magnet" href="#contacto"><span class="lbl">Choose La Historia</span></a>
+        </article>
+        <article class="slab glass tilt" data-tilt="6" data-z="-40">
+          <span class="tier">03 · Wedding</span>
+          <h3>Boda<span class="es">Wedding</span></h3>
+          <div class="price">from $1,850</div>
+          <ul>
+            <li>8 hours coverage</li>
+            <li>Second shooter</li>
+            <li>500+ edited images</li>
+            <li>Private online gallery</li>
+            <li>Engagement session add-on</li>
+          </ul>
+          <a class="btn magnet" href="#contacto"><span class="lbl">Check your date</span></a>
+        </article>
+      </div>
+    </div>
+    <p class="small finePrint">Travel beyond 40 miles of Lincoln billed at cost · payment plans available · <span class="serif-q">pregúntame, con gusto te explico.</span></p>
+  </div>
+</section>
+
+<!-- ============================ PROCESS ============================ -->
+<section class="sec reveal" id="proceso" aria-labelledby="proc-h">
+  <div class="wrap">
+    <div style="max-width:700px;margin-bottom:clamp(30px,4vw,52px)">
+      <p class="kicker">Proceso · How booking works</p>
+      <h2 class="h-sec" id="proc-h" style="font-size:clamp(40px,6.4vw,80px)"><span class="split" data-split="Four easy steps."></span></h2>
+    </div>
+    <div class="steps">
+      <article class="step glass tilt" data-tilt="8">
+        <div class="n">01</div>
+        <h3>Say hello<em>Escríbeme</em></h3>
+        <p>Send the form below with your date and session type. I reply within two business days — in English or Spanish, whichever you wrote in.</p>
+      </article>
+      <article class="step glass tilt" data-tilt="8">
+        <div class="n">02</div>
+        <h3>Plan it together<em>Lo planeamos</em></h3>
+        <p>We pick the light, the location and the outfits. You get a short guide with everything to bring and nothing to stress about.</p>
+      </article>
+      <article class="step glass tilt" data-tilt="8">
+        <div class="n">03</div>
+        <h3>The session<em>La sesión</em></h3>
+        <p>Mostly walking, talking and playing. I direct gently when it helps and stay out of the way when it doesn't.</p>
+      </article>
+      <article class="step glass tilt" data-tilt="8">
+        <div class="n">04</div>
+        <h3>Your gallery<em>Tu galería</em></h3>
+        <p>Hand-edited images in a private online gallery in 2–3 weeks, ready to download, share and print however you like.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ TESTIMONIALS ============================ -->
+<section class="sec reveal" id="testimonios" aria-labelledby="test-h">
+  <div class="wrap">
+    <div style="text-align:center;max-width:680px;margin:0 auto clamp(30px,4vw,52px)">
+      <p class="kicker" style="justify-content:center">Testimonios · Kind words</p>
+      <h2 class="h-sec" id="test-h" style="font-size:clamp(40px,6.4vw,80px)"><span class="split" data-split="In their words."></span></h2>
+    </div>
+    <!-- Sample testimonials - replace with real ones -->
+    <div class="quotes">
+      <article class="quote glass tilt" data-tilt="6">
+        <div class="mark">&ldquo;</div>
+        <blockquote>She had my abuela laughing in the first five minutes, and that photo is now on three refrigerators in two states.</blockquote>
+        <p class="who"><b>Marisol R.</b>Family session · Crete</p>
+      </article>
+      <article class="quote glass tilt" data-tilt="6">
+        <div class="mark">&ldquo;</div>
+        <blockquote>We were so nervous about the wedding photos and she was just… calm. The gallery came back and my husband actually cried.</blockquote>
+        <p class="who"><b>Danielle K.</b>Wedding · Lincoln</p>
+      </article>
+      <article class="quote glass tilt" data-tilt="6">
+        <div class="mark">&ldquo;</div>
+        <blockquote>Thirty-four weeks, swollen ankles, and she still made me feel like the most beautiful person by the river that evening.</blockquote>
+        <p class="who"><b>Yesenia A.</b>Maternity session · Wilber</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ FAQ ============================ -->
+<section class="sec reveal" id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <div style="text-align:center;max-width:640px;margin:0 auto clamp(28px,4vw,48px)">
+      <p class="kicker" style="justify-content:center">Preguntas · Good questions</p>
+      <h2 class="h-sec" id="faq-h" style="font-size:clamp(40px,6.4vw,80px)"><span class="split" data-split="Before you book."></span></h2>
+    </div>
+    <div class="faq">
+      <details class="glass" open>
+        <summary><span class="qn">01</span>How far in advance should I book?<span class="pl" aria-hidden="true"></span></summary>
+        <div class="ans"><p>Portrait, family and smash-cake sessions usually book 3–6 weeks out; autumn weekends go faster. Weddings are typically reserved 8–14 months ahead. If your date is close, ask anyway — cancellations happen.</p></div>
+      </details>
+      <details class="glass">
+        <summary><span class="qn">02</span>¿Hablas español?<span class="pl" aria-hidden="true"></span></summary>
+        <div class="ans"><p>Sí, completamente. Toda la sesión, los correos y la galería pueden ser en español. Write to me in whichever language is comfortable and I'll answer in the same one.</p></div>
+      </details>
+      <details class="glass">
+        <summary><span class="qn">03</span>What should we wear?<span class="pl" aria-hidden="true"></span></summary>
+        <div class="ans"><p>Soft, warm neutrals photograph beautifully in this light — cream, sand, sage, dusty rose, denim. Avoid big logos and tight patterns. Every booking gets a short outfit guide with examples, and the studio keeps maternity gowns and wraps on hand.</p></div>
+      </details>
+      <details class="glass">
+        <summary><span class="qn">04</span>When do we get the photos?<span class="pl" aria-hidden="true"></span></summary>
+        <div class="ans"><p>Sessions are delivered in 2–3 weeks, weddings in 6–8, with a small sneak-peek set within a few days. Everything arrives in a private online gallery you can download, share and print from directly.</p></div>
+      </details>
+      <details class="glass">
+        <summary><span class="qn">05</span>What if it rains, or the baby melts down?<span class="pl" aria-hidden="true"></span></summary>
+        <div class="ans"><p>We reschedule, free, as many times as the weather or the toddler requires. Little ones set the pace — snack breaks are part of the plan, and some of the best frames come right after a good cry.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ CONTACT ============================ -->
+<section class="sec reveal" id="contacto" aria-labelledby="con-h">
+  <div class="wrap">
+    <div style="max-width:720px;margin-bottom:clamp(30px,4vw,52px)">
+      <p class="kicker">Contacto · Let's make something</p>
+      <h2 class="h-sec" id="con-h" style="font-size:clamp(40px,6.6vw,84px)"><span class="split" data-split="Book a session."></span></h2>
+      <p class="lede" style="margin-top:20px">Tell me a little about what you have in mind. No deposit needed to ask, and no pressure after — <span class="serif-q">escríbeme cuando quieras.</span></p>
+    </div>
+    <div class="contactGrid">
+      <div class="formCard glass dense">
+        <!-- Plug in a real endpoint here: set action to your Formspree form URL (formspree.io/f/YOUR_ID)
+             with method="post", or use Netlify Forms (add the netlify attribute + name="contact"
+             to the form tag below). The mailto: action is only a fallback. -->
+        <form id="bookForm" action="mailto:hello@halidestudio.com" method="post" enctype="text/plain" novalidate>
+          <div class="formBody">
+            <div class="fRow">
+              <div class="field"><label for="f-name">Your name / Nombre</label>
+                <input id="f-name" name="name" type="text" autocomplete="name" placeholder="Ana Morales" required>
+                <span class="err">Please tell me your name.</span></div>
+              <div class="field"><label for="f-email">Email</label>
+                <input id="f-email" name="email" type="email" autocomplete="email" placeholder="ana@email.com" required>
+                <span class="err">A valid email so I can reply.</span></div>
+            </div>
+            <div class="fRow">
+              <div class="field"><label for="f-phone">Phone / Teléfono</label>
+                <input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="(402) 555-0142" required>
+                <span class="err">A number I can reach you at.</span></div>
+              <div class="field"><label for="f-date">Preferred date / Fecha</label>
+                <input id="f-date" name="date" type="date"></div>
+            </div>
+            <div class="field"><label for="f-type">Session type / Tipo de sesión</label>
+              <select id="f-type" name="type" required>
+                <option value="">Choose one…</option>
+                <option>Boda / Wedding</option>
+                <option>Familiar / Family</option>
+                <option>Maternidad / Maternity</option>
+                <option>Retratos / Portraits</option>
+                <option>Smash Cake / First birthday</option>
+                <option>Something else / Otra cosa</option>
+              </select>
+              <span class="err">Pick the kind of session.</span></div>
+            <div class="field"><label for="f-msg">Tell me about it / Cuéntame</label>
+              <textarea id="f-msg" name="message" placeholder="Who's in the photos, where you'd love to shoot, anything you're excited or nervous about…" required></textarea>
+              <span class="err">A sentence or two is plenty.</span></div>
+            <button class="btn solid magnet" type="submit" style="width:100%"><span class="lbl">Send my request</span></button>
+            <p class="formNote">You'll get a reply within two business days. Nothing is booked until we've confirmed the date together.</p>
+          </div>
+          <div class="ok" id="okState" role="status" aria-live="polite">
+            <div class="ring">✓</div>
+            <h3>¡Gracias!</h3>
+            <p style="max-width:38ch;margin:0 auto">Your request is on its way. I'll write back within two business days — check your spam folder just in case.</p>
+          </div>
+        </form>
+      </div>
+      <div class="reach">
+        <!-- TODO: replace placeholder contact details -->
+        <a class="reachCard glass tilt" data-tilt="5" href="https://wa.me/14025550142" target="_blank" rel="noopener">
+          <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.2-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg></span>
+          <span class="tx"><b>WhatsApp</b><span>(402) 555-0142</span></span>
+        </a>
+        <a class="reachCard glass tilt" data-tilt="5" href="mailto:hello@halidestudio.com">
+          <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg></span>
+          <span class="tx"><b>Email</b><span>hello@halidestudio.com</span></span>
+        </a>
+        <a class="reachCard glass tilt" data-tilt="5" href="tel:+14025550142">
+          <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></span>
+          <span class="tx"><b>Phone</b><span>(402) 555-0142</span></span>
+        </a>
+        <a class="reachCard glass tilt" data-tilt="5" href="https://instagram.com/mirel_photoart" target="_blank" rel="noopener">
+          <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="#4A3540" stroke="none"/></svg></span>
+          <span class="tx"><b>Instagram</b><span>@mirel_photoart</span></span>
+        </a>
+        <div class="mapNote glass light">
+          <b style="display:block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px">Studio &amp; travel</b>
+          Lincoln · Crete · Southeast Nebraska — and wherever the story takes us. Studio sessions by appointment; on-location anywhere within a comfortable drive.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ FOOTER ============================ -->
+<footer class="reveal">
+  <div class="wrap">
+    <div class="glass light" style="border-radius:var(--r-lg);padding:clamp(26px,3.4vw,46px)">
+      <div class="fGrid">
+        <div class="fBrand">
+          <b>Halide Studio</b>
+          <i>Light, held still.</i>
+          <p class="small" style="margin-top:14px;max-width:38ch">A silver halide is the crystal that catches the light. We just try to hand it back to you.</p>
+          <p class="small" style="margin:0">Lincoln · Crete · Southeast Nebraska — and wherever the story takes us.</p>
+        </div>
+        <div class="fCol">
+          <h4>Galerías</h4>
+          <ul>
+            <li><a href="#bodas">Bodas / Weddings</a></li>
+            <li><a href="#familiar">Familiar / Family</a></li>
+            <li><a href="#maternidad">Maternidad / Maternity</a></li>
+            <li><a href="#retratos">Retratos / Portraits</a></li>
+            <li><a href="#smashcake">Smash Cake</a></li>
+          </ul>
+        </div>
+        <div class="fCol">
+          <h4>Studio</h4>
+          <ul>
+            <li><a href="#estudio">El estudio / About</a></li>
+            <li><a href="#inversion">Inversión / Investment</a></li>
+            <li><a href="#proceso">Proceso / Process</a></li>
+            <li><a href="#faq">Preguntas / FAQ</a></li>
+            <li><a href="#contacto">Contacto / Book</a></li>
+            <li><a href="https://instagram.com/mirel_photoart" target="_blank" rel="noopener">Instagram @mirel_photoart</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="fBar">
+        <span>© <span id="yr">2026</span> Halide Studio · halidestudio.com</span>
+        <span>hello@halidestudio.com · (402) 555-0142 · Se habla español</span>
+        <span>Concept “Aurora” — designed &amp; built with light.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</main>
+
+<div class="sticky" id="sticky">
+  <a class="wa" href="https://wa.me/14025550142" target="_blank" rel="noopener" aria-label="WhatsApp Halide Studio">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6a11 11 0 0 1-4.2-3.9c-.3-.5-.7-1.2-.7-2s.4-1.2.6-1.4c.2-.2.4-.3.6-.3h.4c.2 0 .4 0 .5.4l.7 1.7c.1.2 0 .4-.1.5l-.3.4c-.1.1-.2.3-.1.5.2.4.7 1.1 1.3 1.6.7.6 1.3.8 1.5.9.2.1.4.1.5-.1l.6-.7c.1-.2.3-.2.5-.1l1.6.8c.2.1.4.2.4.3.1.2.1.5-.1 1z"/></svg>
+  </a>
+  <a class="btn solid magnet" href="#contacto"><span class="lbl">Book a session</span></a>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <button class="lbNav lbPrev" id="lbPrev" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+  <div class="lbBox">
+    <button class="lbClose" id="lbClose" aria-label="Close viewer">✕</button>
+    <img id="lbImg" src="assets/hero-1.jpg" alt="Halide Studio photograph">
+    <div class="lbBar"><span id="lbCat">Bodas / Weddings</span><span id="lbNum">1 / 9</span></div>
+  </div>
+  <button class="lbNav lbNext" id="lbNext" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/perf-shim.js"></script>
+<script>
+/* ================================================================
+   AURORA — Halide Studio · interaction + WebGL
+   ================================================================ */
+(function(){
+'use strict';
+
+var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var mqSmall = window.matchMedia('(max-width: 780px)');
+var isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+/* ---------------- asset tables (literal paths, bundler-friendly) ---------------- */
+var GAL = {
+  boda: ["assets/boda-1.jpg","assets/boda-2.jpg","assets/boda-3.jpg","assets/boda-4.jpg","assets/boda-5.jpg","assets/boda-6.jpg","assets/boda-7.jpg","assets/boda-8.jpg","assets/boda-9.jpg"],
+  familiar: ["assets/familiar-1.jpg","assets/familiar-2.jpg","assets/familiar-3.jpg","assets/familiar-4.jpg","assets/familiar-5.jpg","assets/familiar-6.jpg","assets/familiar-7.jpg","assets/familiar-8.jpg"],
+  maternidad: ["assets/maternidad-1.jpg","assets/maternidad-2.jpg","assets/maternidad-3.jpg","assets/maternidad-4.jpg","assets/maternidad-5.jpg","assets/maternidad-6.jpg","assets/maternidad-7.jpg","assets/maternidad-8.jpg","assets/maternidad-9.jpg"],
+  retratos: ["assets/retratos-1.jpg","assets/retratos-2.jpg","assets/retratos-3.jpg","assets/retratos-4.jpg","assets/retratos-5.jpg","assets/retratos-6.jpg","assets/retratos-7.jpg","assets/retratos-8.jpg","assets/retratos-9.jpg"],
+  smashcake: ["assets/smashcake-1.jpg","assets/smashcake-2.jpg","assets/smashcake-3.jpg","assets/smashcake-4.jpg","assets/smashcake-5.jpg","assets/smashcake-6.jpg","assets/smashcake-7.jpg"],
+  hero: ["assets/hero-1.jpg"]
+};
+/* aspect ratios (w/h) taken from manifest.json, same order */
+var AR = {
+  boda:[0.667,1.250,0.800,1.250,0.800,1.250,0.800,1.250,0.800],
+  familiar:[0.800,0.800,0.773,0.773,0.667,0.667,0.667,1.250],
+  maternidad:[1.500,0.667,0.800,1.250,1.250,0.800,1.250,0.800,0.800],
+  retratos:[0.667,1.499,0.667,0.667,1.400,0.714,0.667,1.500,1.499],
+  smashcake:[1.250,1.499,1.499,0.684,0.667,1.499,0.800],
+  hero:[0.800]
+};
+var LABEL = {boda:'Bodas / Weddings',familiar:'Familiar / Family',maternidad:'Maternidad / Maternity',retratos:'Retratos / Portraits',smashcake:'Smash Cake',hero:'Halide Studio'};
+var ALT = {
+  boda:'Wedding photograph by Halide Studio',
+  familiar:'Family photograph by Halide Studio',
+  maternidad:'Maternity photograph by Halide Studio',
+  retratos:'Studio portrait by Halide Studio',
+  smashcake:'Smash-cake first-birthday photograph by Halide Studio',
+  hero:'Halide Studio photograph'
+};
+
+/* ---------------- helpers ---------------- */
+function $(s,c){return (c||document).querySelector(s);}
+function $$(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+
+/* ---------------- pointer ---------------- */
+var ptr = {x:0.5,y:0.55,sx:0.5,sy:0.55,rx:0,ry:0};
+window.addEventListener('pointermove',function(e){
+  ptr.rx = e.clientX; ptr.ry = e.clientY;
+  ptr.x = e.clientX/window.innerWidth; ptr.y = 1-e.clientY/window.innerHeight;
+},{passive:true});
+
+/* ---------------- custom cursor ---------------- */
+var cur = $('#cur');
+if(!isTouch && !reduced){
+  var cx=window.innerWidth/2, cy=window.innerHeight/2, curOn=false;
+  window.addEventListener('pointermove',function(){ if(!curOn){curOn=true;cur.classList.add('on');} },{passive:true});
+  (function tickCur(){
+    cx=lerp(cx,ptr.rx,.22); cy=lerp(cy,ptr.ry,.22);
+    cur.style.transform='translate3d('+cx.toFixed(1)+'px,'+cy.toFixed(1)+'px,0)';
+    requestAnimationFrame(tickCur);
+  })();
+  document.addEventListener('pointerover',function(e){
+    var t=e.target;
+    if(t && t.closest && (t.closest('a')||t.closest('button')||t.closest('.stage'))) cur.classList.add('big');
+    else cur.classList.remove('big');
+  });
+} else if(cur){ cur.style.display='none'; }
+
+/* ---------------- nav ---------------- */
+var nav=$('#nav'), sheet=$('#sheet'), burger=$('#burger');
+burger.addEventListener('click',function(){
+  var open=sheet.classList.toggle('open');
+  burger.classList.toggle('x',open);
+  burger.setAttribute('aria-expanded',open?'true':'false');
+  document.body.style.overflow = open?'hidden':'';
+  if(open) $$('#sheet li').forEach(function(li,i){ li.style.animationDelay=(i*45)+'ms'; });
+});
+$$('#sheet a').forEach(function(a){a.addEventListener('click',function(){
+  sheet.classList.remove('open'); burger.classList.remove('x');
+  burger.setAttribute('aria-expanded','false'); document.body.style.overflow='';
+});});
+
+/* in-page smooth navigation */
+document.addEventListener('click',function(e){
+  var a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;
+  if(!a) return;
+  var id=a.getAttribute('href');
+  if(!id||id==='#') return;
+  var t=document.querySelector(id);
+  if(!t) return;
+  e.preventDefault();
+  try{ t.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'}); }
+  catch(err){ t.scrollIntoView(); }
+  if(history.replaceState) history.replaceState(null,'',id);
+});
+
+var sticky=$('#sticky'), flare=$('#flare');
+var spyIds=['estudio','bodas','familiar','maternidad','retratos','smashcake','inversion'];
+var lastFlare=0;
+function onScroll(){
+  var y=window.pageYOffset||document.documentElement.scrollTop;
+  nav.classList.toggle('stuck', y>40);
+  sticky.classList.toggle('on', y>window.innerHeight*0.7);
+  var best=null,bd=1e9;
+  for(var i=0;i<spyIds.length;i++){
+    var el=document.getElementById(spyIds[i]); if(!el) continue;
+    var d=Math.abs(el.getBoundingClientRect().top-150);
+    if(d<bd){bd=d;best=spyIds[i];}
+  }
+  $$('.navLinks a').forEach(function(a){a.classList.toggle('act',a.getAttribute('href')==='#'+best);});
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+onScroll();
+
+function doFlare(){
+  if(reduced) return;
+  var now=performance.now(); if(now-lastFlare<2800) return; lastFlare=now;
+  flare.classList.remove('sweep'); void flare.offsetWidth; flare.classList.add('sweep');
+}
+
+/* ---------------- letter splitting ---------------- */
+$$('.split').forEach(function(el){
+  var txt=el.getAttribute('data-split')||el.textContent;
+  el.textContent='';
+  var words=txt.split(' ');
+  words.forEach(function(w,wi){
+    var span=document.createElement('span');
+    span.style.display='inline-block'; span.style.whiteSpace='nowrap';
+    for(var i=0;i<w.length;i++){
+      var c=document.createElement('span');
+      c.className='ch'; c.textContent=w[i];
+      c.style.transitionDelay=((wi*45+i*18)/1000).toFixed(3)+'s';
+      span.appendChild(c);
+    }
+    el.appendChild(span);
+    if(wi<words.length-1){
+      var sp=document.createElement('span'); sp.className='ch'; sp.innerHTML='&nbsp;';
+      sp.style.transitionDelay=((wi*45+w.length*18)/1000).toFixed(3)+'s';
+      el.appendChild(sp);
+    }
+  });
+});
+
+/* hero wordmark: individual letters on different Z */
+var wmLetters=[];
+$$('#wordmark .w').forEach(function(w){
+  var t=w.getAttribute('data-word'); w.textContent='';
+  for(var i=0;i<t.length;i++){
+    var s=document.createElement('span'); s.className='ch'; s.textContent=t[i];
+    s.setAttribute('data-z',(Math.sin(i*1.7)*26).toFixed(2));
+    s.setAttribute('data-ph',(i*0.55).toFixed(2));
+    w.appendChild(s); wmLetters.push(s);
+  }
+});
+var wmT=0;
+function wordmarkFrame(){
+  if(reduced||!wmLetters.length) return;
+  wmT+=0.016;
+  var k=Math.min(1,window.innerWidth/980);
+  var px=(ptr.sx-0.5)*k, py=(ptr.sy-0.5)*k;
+  for(var i=0;i<wmLetters.length;i++){
+    var s=wmLetters[i];
+    var z=parseFloat(s.getAttribute('data-z'))*k, ph=parseFloat(s.getAttribute('data-ph'));
+    var fy=Math.sin(wmT*0.9+ph)*2.6*k;
+    var d=z/26;
+    s.style.transform='translate3d('+(px*d*10).toFixed(2)+'px,'+(fy+py*d*-9).toFixed(2)+'px,'+z.toFixed(1)+'px)';
+  }
+}
+
+/* reveal on scroll */
+var io=new IntersectionObserver(function(en){
+  en.forEach(function(e){
+    if(e.isIntersecting){
+      e.target.classList.add('in');
+      if(e.target.classList.contains('reveal')) doFlare();
+    }
+  });
+},{threshold:0.1,rootMargin:'0px 0px -6% 0px'});
+$$('.reveal').forEach(function(el){io.observe(el);});
+$$('.rise').forEach(function(el){io.observe(el);});
+setTimeout(function(){
+  var h=document.querySelector('.hero'); if(h) h.classList.add('in');
+  $$('.hero .rise').forEach(function(e){e.classList.add('in');});
+},100);
+
+/* ---------------- magnetic buttons ---------------- */
+if(!isTouch && !reduced){
+  $$('.magnet').forEach(function(b){
+    var lbl=b.querySelector('.lbl');
+    b.addEventListener('pointermove',function(e){
+      var r=b.getBoundingClientRect();
+      var dx=(e.clientX-(r.left+r.width/2))/r.width;
+      var dy=(e.clientY-(r.top+r.height/2))/r.height;
+      b.style.transform='translate3d('+(dx*10).toFixed(2)+'px,'+(dy*6-2).toFixed(2)+'px,0)';
+      if(lbl) lbl.style.transform='translate3d('+(dx*6).toFixed(2)+'px,'+(dy*4).toFixed(2)+'px,0)';
+    });
+    b.addEventListener('pointerleave',function(){
+      b.style.transform=''; if(lbl) lbl.style.transform='';
+    });
+  });
+}
+
+/* ---------------- damped CSS-3D tilt cards ---------------- */
+var tilts=[];
+$$('.tilt').forEach(function(el){
+  tilts.push({el:el,amt:parseFloat(el.getAttribute('data-tilt')||6),z:parseFloat(el.getAttribute('data-z')||0),
+              tx:0,ty:0,cx:0,cy:0,vis:false,hover:0,ht:0,shadow:el.classList.contains('slab')||el.classList.contains('portrait')||el.classList.contains('step')||el.classList.contains('quote')||el.classList.contains('reachCard')});
+});
+var tio=new IntersectionObserver(function(en){
+  en.forEach(function(e){
+    for(var i=0;i<tilts.length;i++) if(tilts[i].el===e.target) tilts[i].vis=e.isIntersecting;
+  });
+},{rootMargin:'100px'});
+tilts.forEach(function(t){tio.observe(t.el);});
+if(!isTouch && !reduced){
+  document.addEventListener('pointermove',function(e){
+    for(var i=0;i<tilts.length;i++){
+      var t=tilts[i]; if(!t.vis) continue;
+      var r=t.el.getBoundingClientRect();
+      var inside = e.clientX>r.left-80 && e.clientX<r.right+80 && e.clientY>r.top-80 && e.clientY<r.bottom+80;
+      t.ht = inside?1:0;
+      if(inside){
+        t.tx = clamp((e.clientX-(r.left+r.width/2))/(r.width/2),-1.3,1.3);
+        t.ty = clamp((e.clientY-(r.top+r.height/2))/(r.height/2),-1.3,1.3);
+      } else { t.tx=0; t.ty=0; }
+    }
+  },{passive:true});
+}
+function tiltFrame(){
+  for(var i=0;i<tilts.length;i++){
+    var t=tilts[i]; if(!t.vis) continue;
+    t.cx=lerp(t.cx,t.tx,.09); t.cy=lerp(t.cy,t.ty,.09); t.hover=lerp(t.hover,t.ht,.08);
+    if(Math.abs(t.cx)<0.002&&Math.abs(t.cy)<0.002&&t.hover<0.01&&Math.abs(t.z)<0.5&&t.el.style.transform===''){continue;}
+    var ry=(t.cx*t.amt).toFixed(3), rx=(-t.cy*t.amt).toFixed(3);
+    var z=(t.z + t.hover*16).toFixed(2);
+    t.el.style.transform='perspective(1100px) rotateX('+rx+'deg) rotateY('+ry+'deg) translate3d(0,0,'+z+'px)';
+    if(t.shadow){
+      var sx=(-t.cx*16).toFixed(1), sy=(-t.cy*10+20).toFixed(1);
+      t.el.style.boxShadow=sx+'px '+sy+'px '+(56+t.hover*22).toFixed(0)+'px -28px rgba(94,62,76,.55), inset 0 1px 0 rgba(255,255,255,.92)';
+    }
+  }
+}
+
+/* ---------------- lightbox ---------------- */
+var lb=$('#lb'), lbImg=$('#lbImg'), lbCat=$('#lbCat'), lbNum=$('#lbNum');
+var lbList=GAL.boda, lbIdx=0, lbKey='boda', lastFocus=null;
+function openLb(cat,i){
+  lbKey=cat; lbList=GAL[cat]||GAL.boda; lbIdx=(i+lbList.length)%lbList.length;
+  lbImg.src=lbList[lbIdx];
+  lbImg.alt=(ALT[cat]||'Photograph')+' — frame '+(lbIdx+1);
+  lbCat.textContent=LABEL[cat]||''; lbNum.textContent=(lbIdx+1)+' / '+lbList.length;
+  if(!lb.classList.contains('on')){
+    lastFocus=document.activeElement;
+    lb.classList.add('on'); document.body.style.overflow='hidden';
+    $('#lbClose').focus();
+  }
+}
+function closeLb(){ lb.classList.remove('on'); document.body.style.overflow='';
+  if(lastFocus&&lastFocus.focus) try{lastFocus.focus();}catch(e){} }
+function stepLb(d){ openLb(lbKey,lbIdx+d); }
+$('#lbClose').addEventListener('click',closeLb);
+$('#lbPrev').addEventListener('click',function(e){e.stopPropagation();stepLb(-1);});
+$('#lbNext').addEventListener('click',function(e){e.stopPropagation();stepLb(1);});
+lb.addEventListener('click',function(e){ if(e.target===lb) closeLb(); });
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    if(sheet.classList.contains('open')){sheet.classList.remove('open');burger.classList.remove('x');burger.setAttribute('aria-expanded','false');document.body.style.overflow='';}
+    if(lb.classList.contains('on')) closeLb();
+    return;
+  }
+  if(!lb.classList.contains('on')) return;
+  if(e.key==='ArrowLeft') stepLb(-1);
+  if(e.key==='ArrowRight') stepLb(1);
+});
+
+/* ---------------- fallback / mobile grids ---------------- */
+function buildGrids(){
+  $$('.grid').forEach(function(g){
+    if(g.getAttribute('data-built')) return; g.setAttribute('data-built','1');
+    var cat=g.getAttribute('data-grid'), list=GAL[cat]||[];
+    list.forEach(function(src,i){
+      var b=document.createElement('button');
+      b.type='button'; b.setAttribute('aria-label','Open photo '+(i+1)+' — '+(LABEL[cat]||''));
+      var im=document.createElement('img');
+      im.src=src; im.alt=(ALT[cat]||'Photograph')+' — frame '+(i+1); im.loading='lazy'; im.decoding='async';
+      b.appendChild(im);
+      b.addEventListener('click',function(){openLb(cat,i);});
+      g.appendChild(b);
+    });
+  });
+}
+buildGrids();
+
+/* Grids (mobile + no-WebGL fallback) switch on one section at a time as it nears
+   the viewport — turning all 42 photos on at once stalls a breakpoint change. */
+var gridsWanted=false;
+function gridNear(g){
+  var host=g.parentNode.getBoundingClientRect();
+  return host.top<window.innerHeight+500 && host.bottom>-500;
+}
+var gridIO=new IntersectionObserver(function(en){
+  en.forEach(function(e){
+    if(e.isIntersecting && gridsWanted){
+      var g=e.target.querySelector('.grid'); if(g) g.classList.add('on');
+    }
+  });
+},{rootMargin:'500px 0px 500px 0px'});
+$$('.stageWrap').forEach(function(sw){gridIO.observe(sw);});
+function setGrids(on){
+  gridsWanted=on;
+  $$('.grid').forEach(function(g){
+    if(!on) g.classList.remove('on');
+    else if(gridNear(g)) g.classList.add('on');
+  });
+}
+
+/* ================================================================
+   WEBGL — one shared fixed canvas:
+   pass 1 = aurora gradient-mesh (low-res target, blitted full screen)
+   pass 2 = scissored viewports, one per DOM stage, holding the photo helixes
+   ================================================================ */
+var views=[], glOK=false;
+
+function initGL(){
+  if(typeof THREE==='undefined') throw new Error('three.js not available');
+  var canvas=document.getElementById('gl');
+  var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
+  renderer.setClearColor(0xFBF7F4,1);
+  renderer.autoClear=false;
+
+  var oCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  var quad=new THREE.PlaneGeometry(2,2);
+
+  /* ---------- aurora shader ---------- */
+  var auroraMat=new THREE.ShaderMaterial({
+    depthTest:false, depthWrite:false,
+    uniforms:{
+      uTime:{value:0}, uRes:{value:new THREE.Vector2(1,1)},
+      uPointer:{value:new THREE.Vector2(0.5,0.6)}, uScroll:{value:0}
+    },
+    vertexShader:[
+      'varying vec2 vUv;',
+      'void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }'
+    ].join('\n'),
+    fragmentShader:[
+      'precision highp float;',
+      'varying vec2 vUv;',
+      'uniform float uTime; uniform vec2 uRes; uniform vec2 uPointer; uniform float uScroll;',
+      'float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }',
+      'float vnoise(vec2 p){',
+      '  vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f);',
+      '  return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),u.x), mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),u.x), u.y);',
+      '}',
+      'float fbm(vec2 p){',
+      '  float v=0.0,a=0.58;',
+      '  for(int i=0;i<3;i++){ v+=a*vnoise(p); p=p*2.07+vec2(1.3,-0.7); a*=0.52; }',
+      '  return v;',
+      '}',
+      'void main(){',
+      '  float asp=uRes.x/max(uRes.y,1.0);',
+      '  vec2 uv=vUv;',
+      '  vec2 p=(uv-0.5)*vec2(asp,1.0)*1.9;',
+      '  float t=uTime*0.045 + uScroll*1.1;',
+      '  vec2 q=vec2(fbm(p+vec2(0.0,t)), fbm(p+vec2(3.7,1.2)-t*0.72));',
+      '  vec2 r=vec2(fbm(p+1.65*q+vec2(1.7,9.2)+t*0.55), fbm(p+1.65*q+vec2(8.3,2.8)-t*0.41));',
+      '  float f=fbm(p+2.1*r+vec2(0.0,t*0.3));',
+      '  vec3 warm=vec3(0.984,0.969,0.957);',
+      '  vec3 blush=vec3(0.941,0.831,0.800);',
+      '  vec3 peach=vec3(0.965,0.788,0.659);',
+      '  vec3 lilac=vec3(0.851,0.804,0.894);',
+      '  vec3 sage =vec3(0.749,0.808,0.753);',
+      '  vec3 gold =vec3(0.976,0.886,0.752);',
+      '  vec3 col=warm;',
+      '  col=mix(col,blush,smoothstep(0.22,0.82,f)*1.00);',
+      '  col=mix(col,peach,smoothstep(0.28,0.90,r.x)*0.92);',
+      '  col=mix(col,lilac,smoothstep(0.26,0.90,r.y)*0.82);',
+      '  col=mix(col,sage ,smoothstep(0.46,1.00,q.y)*0.42);',
+      '  col=mix(col,gold ,pow(clamp(f*1.30,0.0,1.0),3.0)*0.70);',
+      '  vec2 pm=(uPointer-0.5)*vec2(asp,1.0);',
+      '  vec2 pu=(uv-0.5)*vec2(asp,1.0);',
+      '  float dm=length(pu-pm);',
+      '  col=mix(col,gold,exp(-dm*3.1)*0.38);',
+      '  col+=vec3(1.0,0.97,0.94)*exp(-pow((dm-0.20)*7.0,2.0))*0.10;',
+      '  col*=1.0-0.07*pow(length((uv-0.5)*2.0),2.6);',
+      '  col=mix(warm,col,0.96);',
+      '  gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);',
+      '}'
+    ].join('\n')
+  });
+  var auroraScene=new THREE.Scene();
+  auroraScene.add(new THREE.Mesh(quad,auroraMat));
+
+  var rt=new THREE.WebGLRenderTarget(64,64,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,stencilBuffer:false});
+  var blitMat=new THREE.ShaderMaterial({
+    depthTest:false,depthWrite:false,
+    uniforms:{uMap:{value:rt.texture}},
+    vertexShader:'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }',
+    fragmentShader:'precision mediump float; varying vec2 vUv; uniform sampler2D uMap; void main(){ gl_FragColor=vec4(texture2D(uMap,vUv).rgb,1.0); }'
+  });
+  var blitScene=new THREE.Scene();
+  blitScene.add(new THREE.Mesh(quad,blitMat));
+
+  /* ---------- photo shader: rounded corners, drop shadow, liquid ripple ---------- */
+  var PHOTO_VS=[
+    'varying vec2 vUv;',
+    'void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }'
+  ].join('\n');
+
+  var PHOTO_FS=[
+    'precision highp float;',
+    'varying vec2 vUv;',
+    'uniform sampler2D uTex;',
+    'uniform float uTime, uRipple, uAmp, uAspect, uPad, uFade, uOpacity, uAuto, uSeed, uFront;',
+    'uniform vec2 uRipplePos;',
+    'float rbox(vec2 p, vec2 b, float r){ vec2 d=abs(p)-b+r; return min(max(d.x,d.y),0.0)+length(max(d,0.0))-r; }',
+    'void main(){',
+    '  vec2 p=(vUv-0.5)*2.0;',
+    '  vec2 q=vec2(p.x*uAspect,p.y);',
+    '  float inner=1.0/uPad;',
+    '  vec2 ext=vec2(inner*uAspect,inner);',
+    '  float rad=0.10;',
+    '  float d=rbox(q,ext,rad);',
+    '  float ds=rbox(q-vec2(0.0,-0.07),ext,rad);',
+    '  float sh=smoothstep(0.24,-0.02,ds);',
+    '  float inMask=1.0-smoothstep(-0.005,0.005,d);',
+    '  vec2 puv=clamp(p/inner*0.5+0.5,0.0,1.0);',
+    /* signature liquid ripple: radial wave from the pointer, chromatic split at the crest */
+    '  float dist=distance(puv,uRipplePos);',
+    '  float decay=exp(-dist*3.0)*exp(-uRipple*2.9);',
+    '  float w=sin(dist*19.0-uRipple*13.0)*decay*uAmp;',
+    '  float dc=distance(puv,vec2(0.5,0.5));',
+    '  w+=sin(dc*13.0-uTime*1.5)*exp(-dc*1.7)*0.012*uAuto;',
+    '  vec2 dir=normalize(puv-uRipplePos+vec2(0.0001,0.0001));',
+    /* the chromatic split only opens up while the wave is actually moving; at rest
+       all three channels sample the same texel, so fine patterns stay clean */
+    '  float sp=smoothstep(0.0008,0.0075,abs(w));',
+    '  vec3 c;',
+    '  c.r=texture2D(uTex,clamp(puv+dir*w*(1.0+0.07*sp),0.002,0.998)).r;',
+    '  c.g=texture2D(uTex,clamp(puv+dir*w,0.002,0.998)).g;',
+    '  c.b=texture2D(uTex,clamp(puv+dir*w*(1.0-0.07*sp),0.002,0.998)).b;',
+    '  c+=vec3(0.95,0.90,0.98)*abs(w)*1.1;',
+    /* give the photographs presence against the pale aurora */
+    '  float lum=dot(c,vec3(0.2126,0.7152,0.0722));',
+    '  c=mix(vec3(lum),c,1.14);',
+    '  c=clamp((c-0.5)*1.13+0.5,0.0,1.0);',
+    /* soft glass specular sweep */
+    '  float band=exp(-pow((q.x*0.52+q.y*0.85-(mod(uTime*0.10+uSeed,2.8)-1.4))*2.4,2.0));',
+    '  c+=vec3(1.0,0.985,0.965)*band*(0.10+0.09*uFront);',
+    /* aerial perspective: fade the far side of the helix into the light */
+    '  c=mix(vec3(0.965,0.947,0.939),c,uFade);',
+    /* a soft dark edge inside the border so each photo separates from the aurora */
+    '  float edge=smoothstep(0.0,0.05,abs(d));',
+    '  c*=mix(0.87,1.0,edge);',
+    '  float rim=smoothstep(0.028,0.0,abs(d));',
+    '  c=mix(c,vec3(1.0,0.996,0.99),rim*0.5);',
+    '  vec3 outc=mix(vec3(0.44,0.35,0.42),c,inMask);',
+    '  float a=inMask*uOpacity + sh*(1.0-inMask)*0.36*uOpacity;',
+    '  if(a<0.004) discard;',
+    '  gl_FragColor=vec4(outc,a);',
+    '}'
+  ].join('\n');
+
+  var GLOW_FS=[
+    'precision mediump float;',
+    'varying vec2 vUv;',
+    'uniform float uInt;',
+    'void main(){',
+    '  float r=length((vUv-0.5)*2.0);',
+    '  gl_FragColor=vec4(vec3(1.0,0.93,0.86),exp(-r*r*3.4)*uInt);',
+    '}'
+  ].join('\n');
+
+  var texLoader=new THREE.TextureLoader();
+  var texCache={};
+  function getTex(src){
+    if(texCache[src]) return texCache[src];
+    var t=texLoader.load(src);
+    /* WebGL2 supports mipmaps on non-power-of-two textures; they kill the moire
+       that fine fabric patterns produce when a plane is minified on the helix. */
+    var mip=false;
+    try{ mip=!!(renderer&&renderer.capabilities&&renderer.capabilities.isWebGL2); }catch(e){ mip=false; }
+    if(mip){
+      t.generateMipmaps=true;
+      t.minFilter=THREE.LinearMipmapLinearFilter;
+      t.magFilter=THREE.LinearFilter;
+      try{ t.anisotropy=renderer.capabilities.getMaxAnisotropy(); }catch(e){}
+    }else{
+      t.minFilter=THREE.LinearFilter; t.magFilter=THREE.LinearFilter;
+      t.generateMipmaps=false;
+    }
+    t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
+    texCache[src]=t; return t;
+  }
+
+  var PAD=1.24;
+  function makePlane(src,ar,seed,pad){
+    pad=pad||PAD;
+    var h,w;
+    if(ar>1.0){ h=1.46; w=Math.min(h*ar,2.24); }
+    else { h=1.84; w=h*ar; }
+    var g=new THREE.PlaneGeometry(w*pad,h*pad,1,1);
+    var m=new THREE.ShaderMaterial({
+      transparent:true, depthWrite:false, depthTest:true,
+      vertexShader:PHOTO_VS, fragmentShader:PHOTO_FS,
+      uniforms:{
+        uTex:{value:getTex(src)}, uTime:{value:0}, uRipple:{value:2.0}, uAmp:{value:0.034},
+        uRipplePos:{value:new THREE.Vector2(0.5,0.5)}, uAspect:{value:w/h}, uPad:{value:pad},
+        uFade:{value:1}, uOpacity:{value:1}, uAuto:{value:0}, uSeed:{value:seed}, uFront:{value:0}
+      }
+    });
+    return new THREE.Mesh(g,m);
+  }
+
+  /* ---------- hero lens view ---------- */
+  function buildHero(el){
+    var scene=new THREE.Scene();
+    var cam=new THREE.PerspectiveCamera(40,0.8,0.1,60);
+    cam.position.set(0,0,4.0);
+    var mesh=makePlane(GAL.hero[0],AR.hero[0],0.4,1.02);
+    mesh.material.uniforms.uAuto.value=1.0;
+    mesh.material.uniforms.uAmp.value=0.042;
+    mesh.scale.setScalar(2.2);
+    scene.add(mesh);
+    return {el:el,scene:scene,cam:cam,kind:'hero',mesh:mesh,planes:[mesh],cat:'hero',
+            spin:0,vel:0,prog:0,front:-1,vis:false};
+  }
+
+  /* ---------- helix view ---------- */
+  function buildHelix(el,cat){
+    var list=GAL[cat], ars=AR[cat];
+    var scene=new THREE.Scene();
+    var cam=new THREE.PerspectiveCamera(40,1.6,0.1,80);
+    cam.position.set(0,0,6.5);
+    var N=list.length, planes=[];
+    for(var i=0;i<N;i++){
+      var m=makePlane(list[i],ars[i],i*0.73);
+      m.userData.i=i;
+      m.userData.a0=(i/N)*Math.PI*2.0;
+      m.userData.y0=(i-(N-1)/2)*0.26;
+      scene.add(m); planes.push(m);
+    }
+    var glow=new THREE.Mesh(new THREE.PlaneGeometry(4.8,4.8),new THREE.ShaderMaterial({
+      transparent:true, depthWrite:false, depthTest:false, blending:THREE.AdditiveBlending,
+      uniforms:{uInt:{value:0.4}}, vertexShader:PHOTO_VS, fragmentShader:GLOW_FS
+    }));
+    glow.renderOrder=-1;
+    scene.add(glow);
+    return {el:el,scene:scene,cam:cam,kind:'helix',planes:planes,glow:glow,cat:cat,
+            R:2.85,spin:Math.PI*0.15,vel:0,prog:0,front:-1,vis:false};
+  }
+
+  var heroEl=document.getElementById('stage-hero');
+  if(heroEl) views.push(buildHero(heroEl));
+  if(!mqSmall.matches){
+    $$('.stage[data-stage]').forEach(function(el){
+      var cat=el.getAttribute('data-stage');
+      if(cat==='hero') return;
+      views.push(buildHelix(el,cat));
+    });
+  }
+
+  /* ---------- sizing ---------- */
+  var W=1,H=1,DIV=5;
+  function resize(){
+    W=window.innerWidth; H=window.innerHeight;
+    renderer.setSize(W,H,false);
+    var pr=renderer.getPixelRatio();
+    auroraMat.uniforms.uRes.value.set(W,H);
+    rt.setSize(Math.max(48,Math.round(W*pr/DIV)),Math.max(48,Math.round(H*pr/DIV)));
+  }
+  /* debounce resize, and give the browser a few free frames afterwards so a
+     breakpoint change can lay out and paint without competing with the GPU work */
+  var rzT=null, pauseUntil=0;
+  window.addEventListener('resize',function(){
+    pauseUntil=performance.now()+450;
+    for(var i=0;i<views.length;i++) views[i].rendered=0;
+    var lf0=document.getElementById('lensFallback'); if(lf0) lf0.style.opacity='1';
+    if(rzT) clearTimeout(rzT);
+    rzT=setTimeout(function(){ rzT=null; resize(); pauseUntil=performance.now()+300; },160);
+  });
+  resize();
+
+  /* ---------- pointer interaction ---------- */
+  var ray=new THREE.Raycaster();
+  var nd=new THREE.Vector2();
+  function viewAt(cx,cy){
+    for(var i=0;i<views.length;i++){
+      if(!views[i].vis) continue;
+      var r=views[i].el.getBoundingClientRect();
+      if(r.width<4||r.height<4) continue;
+      if(cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom) return {v:views[i],r:r};
+    }
+    return null;
+  }
+  function pick(v,r,cx,cy){
+    nd.x=((cx-r.left)/r.width)*2-1;
+    nd.y=-((cy-r.top)/r.height)*2+1;
+    ray.setFromCamera(nd,v.cam);
+    var hits=ray.intersectObjects(v.planes,false);
+    for(var i=0;i<hits.length;i++){
+      var u=hits[i].uv; if(!u) continue;
+      var pd=hits[i].object.material.uniforms.uPad.value;
+      var px=(u.x-0.5)*2*pd, py=(u.y-0.5)*2*pd;
+      if(Math.abs(px)<1.0&&Math.abs(py)<1.0)
+        return {obj:hits[i].object,u:new THREE.Vector2(px*0.5+0.5,py*0.5+0.5)};
+    }
+    return null;
+  }
+  function ripple(mesh,u){
+    mesh.material.uniforms.uRipplePos.value.copy(u);
+    mesh.material.uniforms.uRipple.value=0.0;
+  }
+
+  /* The stage boxes are pointer-events:none so the glass DOM above stays clickable;
+     we therefore listen on the document and hit-test against the stage rects ourselves. */
+  var canvasEl=renderer.domElement;
+  var dragV=null,dragX=0,dragY=0,dragMoved=0,downT=0,lastHover=null;
+  var INTERACTIVE='a,button,input,select,textarea,details,summary,label,.grid';
+
+  function blocked(e){
+    var t=e.target;
+    return !!(t&&t.closest&&t.closest(INTERACTIVE));
+  }
+
+  document.addEventListener('pointermove',function(e){
+    if(dragV){
+      var dx=e.clientX-dragX; dragX=e.clientX;
+      dragMoved+=Math.abs(dx)+Math.abs(e.clientY-dragY); dragY=e.clientY;
+      if(dragV.kind==='helix') dragV.vel += dx*0.0032;
+      return;
+    }
+    var hit=blocked(e)?null:viewAt(e.clientX,e.clientY);
+    if(!hit){ lastHover=null; if(canvasEl.style.cursor) canvasEl.style.cursor=''; document.body.style.cursor=''; return; }
+    var p=pick(hit.v,hit.r,e.clientX,e.clientY);
+    if(p){
+      if(lastHover!==p.obj){ lastHover=p.obj; ripple(p.obj,p.u); }
+      document.body.style.cursor='pointer';
+    } else { lastHover=null; document.body.style.cursor=''; }
+  },{passive:true});
+
+  document.addEventListener('pointerdown',function(e){
+    if(blocked(e)) return;
+    var hit=viewAt(e.clientX,e.clientY);
+    if(!hit) return;
+    dragV=hit.v; dragX=e.clientX; dragY=e.clientY; dragMoved=0; downT=performance.now();
+    if(e.pointerType!=='touch'&&e.preventDefault) e.preventDefault();
+  });
+
+  document.addEventListener('pointerup',function(e){
+    if(!dragV) return;
+    var v=dragV; dragV=null;
+    if(dragMoved<10 && performance.now()-downT<700){
+      var r=v.el.getBoundingClientRect();
+      var p=pick(v,r,e.clientX,e.clientY);
+      if(p){ ripple(p.obj,p.u); openLb(v.cat, v.kind==='helix'?p.obj.userData.i:0); }
+    }
+  });
+  document.addEventListener('pointercancel',function(){dragV=null;});
+
+  /* ---------- only render visible viewports ---------- */
+  var vio=new IntersectionObserver(function(en){
+    en.forEach(function(e){
+      for(var i=0;i<views.length;i++) if(views[i].el===e.target) views[i].vis=e.isIntersecting;
+    });
+  },{rootMargin:'160px'});
+  views.forEach(function(v){ vio.observe(v.el); });
+
+  /* ---------- frame loop (adaptive: drops resolution / skips frames on slow GPUs
+       so the DOM layer always stays responsive) ---------- */
+  var clock=new THREE.Clock();
+  var scrollN=0, tAcc=0;
+  var maxPR=Math.min(window.devicePixelRatio||1,1.75), curPR=maxPR;
+  var costAvg=16, skip=1, fCount=0, lastTune=0, steps=0, lastT=performance.now();
+
+  function frame(){
+    var dt=Math.min(clock.getDelta(),0.05);
+    tAcc+=dt;
+    fCount++;
+
+    var now=performance.now();
+    costAvg=costAvg*0.70+Math.min(now-lastT,500)*0.30;
+    lastT=now;
+    /* one-way ratchet: quality only ever steps down, so we never thrash buffers.
+       Step 1 drops the live backdrop blur (by far the most expensive layer on
+       weak GPUs), then render resolution, then frame cadence. */
+    if(now-lastTune>650 && steps<5 && costAvg>42){
+      lastTune=now; steps++; costAvg=22;
+      if(steps===1){ document.body.classList.add('lite'); }
+      else if(curPR>0.62){ curPR=Math.max(0.62,curPR*0.72); renderer.setPixelRatio(curPR); resize(); }
+      else { skip=Math.min(3,skip+1); }
+    }
+    /* cheap DOM-side motion always runs */
+    if(fCount%skip!==0 || now<pauseUntil){ tiltFrame(); wordmarkFrame(); requestAnimationFrame(frame); return; }
+
+    ptr.sx=lerp(ptr.sx,ptr.x,0.05); ptr.sy=lerp(ptr.sy,ptr.y,0.05);
+    var maxS=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+    scrollN=lerp(scrollN,(window.pageYOffset||0)/maxS,0.08);
+
+    auroraMat.uniforms.uTime.value=tAcc;
+    auroraMat.uniforms.uPointer.value.set(ptr.sx,ptr.sy);
+    auroraMat.uniforms.uScroll.value=scrollN;
+
+    /* pass 1 — aurora */
+    renderer.setScissorTest(false);
+    renderer.setRenderTarget(rt);
+    renderer.clear();
+    renderer.render(auroraScene,oCam);
+    renderer.setRenderTarget(null);
+    renderer.setViewport(0,0,W,H);
+    renderer.clear();
+    renderer.render(blitScene,oCam);
+
+    /* pass 2 — photo viewports */
+    renderer.setScissorTest(true);
+    var vh=window.innerHeight;
+    for(var i=0;i<views.length;i++){
+      var v=views[i];
+      if(!v.vis) continue;
+      var r=v.el.getBoundingClientRect();
+      if(r.bottom<-40||r.top>vh+40||r.width<8||r.height<8) continue;
+
+      var prog=clamp((vh*0.95-r.top)/(vh*0.85+r.height*0.4),0,1);
+      v.prog=lerp(v.prog,prog,0.10);
+
+      if(v.kind==='hero'){
+        var hu=v.mesh.material.uniforms;
+        hu.uTime.value=tAcc;
+        if(hu.uRipple.value<2.0) hu.uRipple.value=Math.min(2.0,hu.uRipple.value+dt/1.2);
+        if(!reduced){
+          v.mesh.rotation.y=lerp(v.mesh.rotation.y,(ptr.sx-0.5)*0.18,0.06);
+          v.mesh.rotation.x=lerp(v.mesh.rotation.x,(ptr.sy-0.5)*-0.12,0.06);
+          v.mesh.position.y=Math.sin(tAcc*0.4)*0.04;
+        }
+      } else {
+        if(!reduced) v.spin += dt*0.13;
+        v.spin += v.vel;
+        v.vel  *= 0.935;
+        var spinTotal=v.spin + (reduced?0:v.prog*Math.PI*1.3);
+        var yDrift=(0.5-v.prog)*0.8;
+        var bestC=-2,bestIdx=0,bestObj=null;
+
+        for(var j=0;j<v.planes.length;j++){
+          var m=v.planes[j];
+          var a=m.userData.a0+spinTotal;
+          var ca=Math.cos(a), sa=Math.sin(a);
+          var fr0=Math.max(0,ca), f60=fr0*fr0*fr0*fr0*fr0*fr0;
+          var yy=m.userData.y0+yDrift+(reduced?0:Math.sin(tAcc*0.5+j)*0.035);
+          /* the front plane glides to the middle of the frame so it is never clipped */
+          m.position.set(v.R*sa, yy*(1.0-0.85*f60), v.R*ca);
+          m.rotation.y=sa*0.50;
+          m.rotation.z=sa*0.04;
+          var f6=f60;
+          m.scale.setScalar(1.0+0.32*f6);
+          var uni=m.material.uniforms;
+          uni.uTime.value=tAcc;
+          uni.uFront.value=f6;
+          uni.uFade.value=0.82+0.18*(0.5+0.5*ca);
+          uni.uOpacity.value=0.66+0.34*(0.5+0.5*ca);
+          if(uni.uRipple.value<2.0) uni.uRipple.value=Math.min(2.0,uni.uRipple.value+dt/1.2);
+          m.renderOrder=0;
+          if(ca>bestC){ bestC=ca; bestIdx=j; bestObj=m; }
+        }
+        if(bestObj){
+          bestObj.rotation.y=lerp(bestObj.rotation.y,0,0.4);
+          bestObj.renderOrder=2;
+          if(v.front!==bestIdx){
+            v.front=bestIdx;
+            bestObj.material.uniforms.uRipplePos.value.set(0.5,0.52);
+            bestObj.material.uniforms.uRipple.value=0.0;
+          }
+          v.glow.position.set(bestObj.position.x*0.5,bestObj.position.y,bestObj.position.z-0.6);
+          v.glow.scale.setScalar(0.80+0.22*Math.max(0,bestC));
+          v.glow.material.uniforms.uInt.value=0.14+0.13*Math.max(0,bestC);
+        }
+      }
+
+      var left=Math.round(r.left), bot=Math.round(vh-r.bottom);
+      var w=Math.round(r.width), h=Math.round(r.height);
+      renderer.setViewport(left,bot,w,h);
+      renderer.setScissor(left,bot,w,h);
+      v.cam.aspect=w/h; v.cam.updateProjectionMatrix();
+      renderer.clearDepth();
+      renderer.render(v.scene,v.cam);
+      v.rendered=(v.rendered||0)+1;
+      /* only hide the hero image element once the GL lens has actually drawn a few frames */
+      if(v.kind==='hero'&&v.rendered===3){
+        var lf1=document.getElementById('lensFallback');
+        if(lf1){ lf1.style.transition='opacity .7s ease'; lf1.style.opacity='0'; }
+      }
+    }
+    renderer.setScissorTest(false);
+
+    tiltFrame();
+    wordmarkFrame();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  glOK=true;
+}
+
+/* ---------------- boot ---------------- */
+function fallbackMode(){
+  $$('.stage').forEach(function(s){ s.style.display='none'; });
+  setGrids(true);
+}
+
+try{ initGL(); }
+catch(err){
+  glOK=false;
+  if(window.console&&console.warn) console.warn('WebGL unavailable — using the CSS gallery instead:',err&&err.message);
+}
+if(!glOK){
+  fallbackMode();
+  (function loopCSS(){ tiltFrame(); wordmarkFrame(); requestAnimationFrame(loopCSS); })();
+} else {
+  setGrids(mqSmall.matches);
+}
+function syncBreak(){ if(glOK) setGrids(mqSmall.matches); }
+if(mqSmall.addEventListener) mqSmall.addEventListener('change',syncBreak);
+
+/* ---------------- booking form ---------------- */
+var form=$('#bookForm'), okState=$('#okState');
+function validate(){
+  var ok=true;
+  var checks=[['#f-name',function(v){return v.trim().length>1;}],
+              ['#f-email',function(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());}],
+              ['#f-phone',function(v){return v.replace(/[^0-9]/g,'').length>=7;}],
+              ['#f-type',function(v){return v!=='';}],
+              ['#f-msg',function(v){return v.trim().length>4;}]];
+  for(var i=0;i<checks.length;i++){
+    var el=$(checks[i][0]);
+    var good=checks[i][1](el.value);
+    el.parentNode.classList.toggle('bad',!good);
+    if(!good&&ok){ ok=false; try{el.focus();}catch(e){} }
+  }
+  return ok;
+}
+form.addEventListener('submit',function(e){
+  e.preventDefault();
+  if(!validate()) return;
+  form.classList.add('sent');
+  okState.classList.add('on');
+});
+$$('#bookForm input,#bookForm select,#bookForm textarea').forEach(function(el){
+  el.addEventListener('input',function(){ el.parentNode.classList.remove('bad'); });
+});
+
+})();
+</script>
+<a href="index.html" style="position:fixed;left:14px;top:auto;bottom:14px;z-index:99999;padding:.6rem 1rem;border-radius:999px;background:rgba(20,17,15,.82);color:#f6f2ec;font:600 11px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 22px -8px rgba(0,0,0,.6)">&larr; All five</a>
+</body>
+</html>

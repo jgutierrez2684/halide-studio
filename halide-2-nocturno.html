@@ -1,0 +1,1916 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Halide Studio — Momentos que se quedan · Light, held still.</title>
+<meta name="description" content="Halide Studio — bilingual wedding, family, maternity, portrait and smash-cake photography in Lincoln, Crete and Southeast Nebraska. Warm, romantic, editorial. Se habla español.">
+<meta name="theme-color" content="#0B1220">
+<script>document.documentElement.className = document.documentElement.className.replace('no-js','js');</script>
+<style>
+/* ============================================================
+   HALIDE STUDIO — "NOCTURNO"
+   midnight navy + gold leaf · a jewellery box for photographs
+   ============================================================ */
+
+:root{
+  --navy:#0B1220;
+  --navy-2:#131E33;
+  --navy-3:#1A263C;
+  --gold:#D6B265;
+  --gold-lt:#F0DCA8;
+  --gold-dk:#8E7134;
+  --ox:#5B1E24;
+  --ivory:#F2ECE2;
+  --ivory-dim:rgba(242,236,226,.72);
+  --hair:rgba(214,178,101,.28);
+  --hair-soft:rgba(214,178,101,.16);
+  --serif:Georgia,"Times New Roman",Times,serif;
+  --sans:"Helvetica Neue",Helvetica,Arial,"Segoe UI",sans-serif;
+  --foilgrad:linear-gradient(100deg,#8a6c31 0%,#c8a35c 14%,#f6e8c2 28%,#d9b76c 40%,#9a7b3a 54%,#e6cd8f 68%,#c39f57 84%,#8a6c31 100%);
+  --maxw:1280px;
+  --ease:cubic-bezier(.16,.84,.24,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{ -webkit-text-size-adjust:100%; }
+
+body{
+  margin:0;
+  background-color:#0B1220;
+  color:var(--ivory);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.66;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* --- fixed atmospheric background layers -------------------- */
+.bg-field,.bg-stars,.bg-grain{position:fixed;inset:0;pointer-events:none}
+.bg-field{
+  z-index:-3;
+  background:
+    radial-gradient(1300px 900px at 50% -12%, rgba(214,178,101,.13), rgba(214,178,101,0) 62%),
+    radial-gradient(1000px 800px at 88% 32%, rgba(91,30,36,.30), rgba(91,30,36,0) 66%),
+    radial-gradient(900px 700px at 6% 74%, rgba(38,60,102,.34), rgba(38,60,102,0) 68%),
+    linear-gradient(178deg,#0A101C 0%,#101A2D 38%,#0C1424 68%,#090F1A 100%);
+}
+.bg-stars{
+  z-index:-2;opacity:.55;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 18%, rgba(240,220,168,.55), transparent 60%),
+    radial-gradient(1.2px 1.2px at 78% 8%, rgba(240,220,168,.42), transparent 60%),
+    radial-gradient(1.6px 1.6px at 34% 62%, rgba(255,255,255,.30), transparent 60%),
+    radial-gradient(1.1px 1.1px at 63% 44%, rgba(240,220,168,.44), transparent 60%),
+    radial-gradient(1.5px 1.5px at 91% 71%, rgba(240,220,168,.36), transparent 60%),
+    radial-gradient(1.2px 1.2px at 22% 88%, rgba(255,255,255,.26), transparent 60%),
+    radial-gradient(1.3px 1.3px at 51% 26%, rgba(240,220,168,.30), transparent 60%),
+    radial-gradient(1.1px 1.1px at 5% 47%, rgba(240,220,168,.30), transparent 60%),
+    radial-gradient(1.4px 1.4px at 44% 95%, rgba(240,220,168,.28), transparent 60%),
+    radial-gradient(1.2px 1.2px at 86% 92%, rgba(255,255,255,.22), transparent 60%);
+  background-size:100% 100%;
+  animation:drift 120s linear infinite alternate;
+}
+.bg-stars::after{
+  content:"";position:absolute;inset:-10%;
+  background:
+    radial-gradient(90px 90px at 18% 30%, rgba(214,178,101,.10), transparent 70%),
+    radial-gradient(140px 140px at 72% 66%, rgba(214,178,101,.07), transparent 70%),
+    radial-gradient(110px 110px at 44% 84%, rgba(91,30,36,.14), transparent 70%);
+  animation:drift2 90s ease-in-out infinite alternate;
+}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-2.5%,-3.5%,0) scale(1.06)}}
+@keyframes drift2{from{transform:translate3d(0,0,0)}to{transform:translate3d(3%,-4%,0)}}
+.bg-grain{
+  z-index:6;opacity:.045;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px 180px;
+}
+
+/* --- the shared WebGL canvas -------------------------------- */
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block}
+
+/* --- page shell --------------------------------------------- */
+.page{position:relative;z-index:2}
+.wrap{width:min(100% - 2.6rem, var(--maxw));margin-inline:auto}
+.wrap-n{width:min(100% - 2.6rem, 1080px);margin-inline:auto}
+
+section{position:relative}
+.sec{padding:clamp(5.5rem,11vh,9rem) 0;position:relative}
+.sec + .sec{border-top:1px solid rgba(214,178,101,.10)}
+.sec::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:190px;pointer-events:none;
+  background:radial-gradient(70% 190px at 50% 0%, rgba(91,30,36,.26), rgba(91,30,36,0) 72%);
+}
+.sec::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:150px;pointer-events:none;
+  background:radial-gradient(70% 150px at 50% 100%, rgba(214,178,101,.07), rgba(214,178,101,0) 72%);
+}
+
+/* --- type --------------------------------------------------- */
+h1,h2,h3,h4{font-family:var(--serif);font-weight:400;margin:0;letter-spacing:.005em}
+p{margin:0 0 1.05em}
+a{color:inherit}
+
+.kicker{
+  font-family:var(--sans);font-size:.66rem;letter-spacing:.32em;text-transform:uppercase;
+  color:var(--gold);margin:0 0 1.1rem;display:flex;align-items:center;gap:.7rem;
+}
+.kicker::before{content:"";width:34px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));flex:none}
+.kicker.center{justify-content:center}
+.kicker.center::after{content:"";width:34px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);flex:none}
+
+.foil{
+  display:inline-block;
+  background-image:var(--foilgrad);
+  background-size:320% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;
+  animation:foilSheen 7s linear infinite;
+}
+@keyframes foilSheen{from{background-position:120% 0}to{background-position:-200% 0}}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){
+  .foil{color:var(--gold);background-image:none}
+}
+[data-foil]{perspective:700px}
+.js [data-foil] .foil,.js [data-foil] .sp{
+  transition:opacity .45s ease,transform .62s var(--ease);
+  transition-delay:calc(var(--i,0) * 20ms);
+}
+.js [data-foil]:not(.in) .foil,.js [data-foil]:not(.in) .sp{
+  opacity:0;transform:rotateX(-82deg) translateZ(-42px);
+}
+.sp{display:inline-block;width:.3em}
+
+.lede{font-family:var(--serif);font-size:clamp(1.02rem,1.5vw,1.22rem);line-height:1.72;color:rgba(242,236,226,.92)}
+.body-copy{color:rgba(242,236,226,.90);max-width:62ch}
+.muted{color:rgba(242,236,226,.76)}
+
+/* --- buttons ------------------------------------------------ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.6rem;
+  font-family:var(--sans);font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;
+  padding:1.02rem 2.1rem;border-radius:2px;text-decoration:none;position:relative;
+  border:1px solid var(--hair);overflow:hidden;cursor:pointer;background:transparent;color:var(--ivory);
+  transition:color .4s ease,border-color .4s ease,transform .4s var(--ease),box-shadow .4s ease;
+}
+.btn::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 32%,rgba(246,232,194,.30) 48%,transparent 64%);
+  transform:translateX(-120%);transition:transform .85s var(--ease);
+}
+.btn:hover::after,.btn:focus-visible::after{transform:translateX(120%)}
+.btn:hover,.btn:focus-visible{border-color:var(--gold);transform:translateY(-2px)}
+.btn-gold{
+  background:linear-gradient(160deg,rgba(214,178,101,.20),rgba(214,178,101,.06));
+  border-color:rgba(214,178,101,.62);color:var(--gold-lt);
+  box-shadow:0 10px 34px -18px rgba(214,178,101,.85), inset 0 1px 0 rgba(246,232,194,.22);
+}
+.btn-gold:hover,.btn-gold:focus-visible{
+  color:#0B1220;background:linear-gradient(160deg,#F0DCA8,#C7A257);border-color:#F0DCA8;
+  box-shadow:0 16px 44px -18px rgba(214,178,101,.9);
+}
+.btn-sm{padding:.78rem 1.5rem;font-size:.64rem}
+.cta-row{display:flex;flex-wrap:wrap;gap:.9rem;margin-top:2rem}
+
+:focus-visible{outline:2px solid var(--gold-lt);outline-offset:3px;border-radius:2px}
+
+.badge{
+  display:inline-flex;align-items:center;gap:.55rem;margin:0;
+  font-size:.63rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);
+  border:1px solid var(--hair-soft);border-radius:99px;padding:.45rem 1rem;
+  background:rgba(214,178,101,.05);
+}
+.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+
+/* --- nav ---------------------------------------------------- */
+.navwrap{position:fixed;top:0;left:0;right:0;z-index:60;perspective:1000px;pointer-events:none}
+.nav{
+  pointer-events:auto;
+  transform-style:preserve-3d;transform-origin:50% 0%;
+  transform:rotateX(var(--nrot,0deg));
+  transition:background .5s ease,border-color .5s ease,box-shadow .5s ease;
+  border-bottom:1px solid transparent;
+}
+.nav.solid{
+  background:linear-gradient(180deg,#070C15 0%,#080E1A 64%,rgba(9,14,25,.94) 100%);
+  border-bottom-color:rgba(214,178,101,.22);
+  box-shadow:0 18px 44px -30px rgba(0,0,0,.95);
+}
+.nav-in{
+  width:min(100% - 2.2rem,1420px);margin-inline:auto;
+  display:flex;align-items:center;justify-content:space-between;gap:1.4rem;
+  padding:1.05rem 0;
+}
+.brand{display:flex;align-items:baseline;gap:.55rem;text-decoration:none;flex:none}
+.brand b{font-family:var(--serif);font-size:1.16rem;letter-spacing:.16em;font-weight:400}
+.brand span{font-size:.56rem;letter-spacing:.34em;text-transform:uppercase;color:rgba(242,236,226,.62)}
+.links{position:relative;display:flex;gap:1.5rem;align-items:center}
+.links a{
+  text-decoration:none;font-size:.63rem;letter-spacing:.22em;text-transform:uppercase;
+  color:rgba(242,236,226,.82);padding:.3rem 0;transition:color .35s ease;white-space:nowrap;
+}
+.links a:hover,.links a.active{color:var(--gold-lt)}
+.ul{
+  position:absolute;bottom:-2px;left:0;height:1px;width:0;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  transition:transform .5s var(--ease),width .5s var(--ease),opacity .4s;opacity:0;
+}
+.nav-cta{flex:none;display:flex;align-items:center;gap:.8rem}
+.burger{
+  display:none;width:44px;height:38px;background:transparent;border:1px solid var(--hair-soft);
+  border-radius:2px;cursor:pointer;padding:0;position:relative;
+}
+.burger i{position:absolute;left:11px;right:11px;height:1px;background:var(--gold);transition:transform .4s var(--ease),opacity .3s}
+.burger i:nth-child(1){top:13px}.burger i:nth-child(2){top:18.5px}.burger i:nth-child(3){top:24px}
+.burger[aria-expanded="true"] i:nth-child(1){transform:translateY(5.5px) rotate(45deg)}
+.burger[aria-expanded="true"] i:nth-child(2){opacity:0}
+.burger[aria-expanded="true"] i:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
+
+.mobmenu{
+  position:fixed;inset:0;z-index:59;background:linear-gradient(180deg,#080D18,#0E1727 60%,#080D18);
+  display:flex;flex-direction:column;justify-content:center;gap:.1rem;padding:5.5rem 1.6rem 3rem;
+  transform:translateY(-100%);transition:transform .6s var(--ease);pointer-events:none;
+  overflow-y:auto;
+}
+.mobmenu.open{transform:none;pointer-events:auto}
+.mobmenu a{
+  text-decoration:none;font-family:var(--serif);font-size:1.28rem;color:var(--ivory);
+  padding:.58rem 0;border-bottom:1px solid rgba(214,178,101,.14);display:flex;justify-content:space-between;align-items:baseline;gap:1rem;
+}
+.mobmenu a span{flex:1 1 auto;min-width:0}
+.mobmenu a small{
+  flex:0 1 auto;font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);
+  font-family:var(--sans);white-space:nowrap;
+}
+.mobmenu .btn{margin-top:1.4rem;border-bottom:0;font-size:.6rem;padding:1rem .9rem}
+
+/* --- hero --------------------------------------------------- */
+.hero{min-height:100vh;display:flex;align-items:center;padding:8rem 0 5.5rem;position:relative}
+.hero-inner{
+  width:min(100% - 2.6rem,1420px);margin-inline:auto;
+  display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:2.4rem;align-items:center;
+}
+.wordmark{line-height:.86;margin:.3rem 0 1.4rem}
+.wordmark .l1{display:block;font-size:clamp(3.2rem,7vw,7.2rem);letter-spacing:.02em}
+.wordmark .l2{display:block;font-size:clamp(1rem,1.8vw,1.9rem);letter-spacing:.5em;margin-top:.6rem;padding-left:.25em}
+.tagline{
+  font-family:var(--serif);font-style:italic;font-size:clamp(1.12rem,1.9vw,1.58rem);
+  color:var(--gold-lt);margin:0 0 1.1rem;line-height:1.45;
+}
+.tagline em{display:block;font-style:normal;font-family:var(--sans);font-size:.64rem;
+  letter-spacing:.3em;text-transform:uppercase;color:rgba(242,236,226,.70);margin-top:.7rem}
+.hero-copy .lede{max-width:44ch;color:rgba(242,236,226,.92)}
+.hero-copy .badge{margin-top:1.8rem}
+.hero-rule{width:96px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);margin:0 0 1.4rem}
+
+.hero-stage{height:min(74vh,720px);min-height:410px}
+.scrollcue{
+  position:absolute;left:50%;bottom:1.6rem;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.55rem;text-decoration:none;
+  font-size:.54rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(242,236,226,.62);
+}
+.scrollcue i{display:block;width:1px;height:42px;background:linear-gradient(180deg,var(--gold),transparent);position:relative;overflow:hidden}
+.scrollcue i::after{content:"";position:absolute;top:-42px;left:0;width:1px;height:42px;background:var(--gold-lt);animation:cue 2.4s ease-in-out infinite}
+@keyframes cue{0%{transform:translateY(0)}60%,100%{transform:translateY(84px)}}
+
+/* --- stage (webgl viewport hole) ---------------------------- */
+.stage{position:relative;width:100%;touch-action:pan-y;border-radius:3px}
+.stage-halo{
+  position:absolute;inset:-6%;pointer-events:none;z-index:-1;
+  background:radial-gradient(52% 46% at 50% 50%, rgba(214,178,101,.13), rgba(214,178,101,0) 68%);
+}
+.gal-stage{height:clamp(430px,62vh,690px)}
+.stagewrap{position:relative;margin-top:2.6rem}
+.stage-ui{display:flex;align-items:center;justify-content:center;gap:1.1rem;margin-top:1.4rem;flex-wrap:wrap}
+.rotbtn{
+  width:46px;height:46px;border-radius:50%;border:1px solid var(--hair);background:rgba(11,18,32,.55);
+  color:var(--gold-lt);font-size:1.15rem;line-height:1;cursor:pointer;display:grid;place-items:center;
+  transition:border-color .35s,background .35s,transform .35s var(--ease);font-family:var(--serif);
+}
+.rotbtn:hover{border-color:var(--gold);background:rgba(214,178,101,.12);transform:scale(1.06)}
+.counter{
+  margin:0;font-size:.66rem;letter-spacing:.28em;color:var(--gold);min-width:82px;text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+.draghint{
+  margin:1rem 0 0;text-align:center;font-size:.56rem;letter-spacing:.26em;text-transform:uppercase;
+  color:rgba(242,236,226,.55);
+}
+.fallgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;padding:8px 1.3rem}
+.fallgrid button{padding:0;border:1px solid var(--hair-soft);background:none;cursor:pointer;overflow:hidden;border-radius:2px}
+.fallgrid img{width:100%;height:260px;object-fit:cover;display:block}
+
+/* --- section headings --------------------------------------- */
+.sec-head{max-width:64ch}
+.sec-head.center{margin-inline:auto;text-align:center}
+.sec-head .es{font-size:clamp(2.9rem,6.6vw,5.8rem);line-height:.96;letter-spacing:.01em;margin:0}
+.sec-head .en{
+  font-size:.72rem;letter-spacing:.42em;text-transform:uppercase;color:rgba(242,236,226,.74);
+  margin:1rem 0 1.4rem;padding-left:.2em;
+}
+.sec-head .desc{color:rgba(242,236,226,.90);max-width:56ch;font-size:1.02rem}
+.sec-head.center .desc{margin-inline:auto}
+.gal-head{display:flex;justify-content:space-between;align-items:flex-end;gap:2.5rem;max-width:none}
+.gal-head .txt{max-width:60ch}
+.gal-head .side{flex:none;text-align:right;padding-bottom:.6rem}
+.gal-head .side .n{font-family:var(--serif);font-size:2.6rem;color:rgba(214,178,101,.36);line-height:1}
+.gal-head .side p{margin:.2rem 0 0;font-size:.58rem;letter-spacing:.26em;text-transform:uppercase;color:rgba(242,236,226,.58)}
+
+/* --- about -------------------------------------------------- */
+.about-grid{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(2.4rem,5vw,4.5rem);align-items:center}
+.portrait-wrap{perspective:1200px}
+.portrait{
+  position:relative;transform-style:preserve-3d;
+  transform:rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg));
+  transition:transform .7s var(--ease);
+}
+.portrait img{width:100%;height:auto;display:block;border-radius:2px;filter:saturate(.97) contrast(1.03)}
+.portrait::before{
+  content:"";position:absolute;inset:-14px;border:1px solid var(--hair);border-radius:3px;
+  transform:translateZ(-30px);pointer-events:none;
+}
+.portrait::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:2px;
+  background:linear-gradient(115deg,transparent 38%,rgba(246,232,194,.18) 50%,transparent 62%);
+  background-size:260% 100%;animation:foilSheen 9s linear infinite;mix-blend-mode:screen;
+}
+.portrait-tag{
+  position:absolute;right:-12px;bottom:-20px;background:rgba(9,14,25,.94);border:1px solid var(--hair);
+  padding:.55rem .95rem;font-size:.56rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);
+  transform:translateZ(45px);
+}
+.trust{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.8rem;padding:0;list-style:none}
+.trust li{
+  font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(242,236,226,.84);
+  border:1px solid var(--hair-soft);padding:.44rem .85rem;border-radius:99px;background:rgba(214,178,101,.04);
+}
+.sig{font-family:var(--serif);font-style:italic;font-size:1.45rem;color:var(--gold-lt);margin:1.5rem 0 0}
+
+/* --- packages ----------------------------------------------- */
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3.4rem;perspective:1500px}
+.tier{
+  position:relative;padding:2.4rem 1.9rem 2.1rem;border:1px solid var(--hair-soft);border-radius:3px;
+  background:linear-gradient(165deg,rgba(19,30,51,.88),rgba(11,18,32,.76));
+  transform-style:preserve-3d;
+  transform:translateZ(var(--z,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transition:transform .55s var(--ease),border-color .5s,box-shadow .5s;
+  box-shadow:0 26px 60px -44px rgba(0,0,0,.9);
+  overflow:hidden;
+}
+.tier::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(112deg,transparent 34%,rgba(246,232,194,.16) 48%,transparent 62%);
+  transform:translateX(-130%);transition:transform 1s var(--ease);
+}
+.tier:hover::after{transform:translateX(130%)}
+.tier:hover{border-color:var(--gold);box-shadow:0 34px 70px -40px rgba(214,178,101,.35)}
+.tier.feat{
+  --z:44px;
+  border-color:rgba(214,178,101,.55);
+  background:linear-gradient(165deg,rgba(30,44,72,.94),rgba(13,21,37,.88));
+  box-shadow:0 40px 90px -50px rgba(214,178,101,.55),0 0 0 1px rgba(214,178,101,.12) inset;
+}
+.tier .flag{
+  position:absolute;top:0;right:0;background:linear-gradient(135deg,#F0DCA8,#C7A257);color:#0B1220;
+  font-size:.54rem;letter-spacing:.2em;text-transform:uppercase;padding:.34rem .8rem;
+}
+.tier h3{font-size:1.85rem;margin:0 0 .25rem}
+.tier .es-sub{font-size:.56rem;letter-spacing:.26em;text-transform:uppercase;color:rgba(242,236,226,.64);margin:0 0 1.2rem}
+.tier .price{font-family:var(--serif);font-size:2.4rem;line-height:1;margin:0 0 .3rem;color:var(--gold-lt)}
+.tier ul{list-style:none;padding:0;margin:1.5rem 0 1.9rem;border-top:1px solid var(--hair-soft)}
+.tier li{padding:.62rem 0 .62rem 1.4rem;border-bottom:1px solid rgba(214,178,101,.10);position:relative;font-size:.92rem;color:rgba(242,236,226,.90)}
+.tier li::before{content:"";position:absolute;left:0;top:1.15em;width:6px;height:6px;border:1px solid var(--gold);transform:rotate(45deg)}
+.tier .btn{width:100%}
+.inv-note{margin-top:2rem;font-size:.86rem;color:rgba(242,236,226,.76);text-align:center}
+
+/* --- process ------------------------------------------------ */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1.3rem;margin-top:3.2rem;perspective:1400px}
+.step{
+  position:relative;padding:2rem 1.4rem;border:1px solid rgba(214,178,101,.16);border-radius:3px;
+  background:linear-gradient(170deg,rgba(19,30,51,.62),rgba(11,18,32,.38));
+  transform-style:preserve-3d;transition:transform .55s var(--ease),border-color .5s;
+}
+.step:hover{transform:translateZ(26px) rotateX(4deg);border-color:var(--gold)}
+.step .num{
+  font-family:var(--serif);font-size:2.8rem;line-height:1;color:transparent;
+  -webkit-text-stroke:1px rgba(214,178,101,.7);margin-bottom:.6rem;display:block;
+}
+.step h3{font-size:1.2rem;margin:0 0 .5rem}
+.step p{margin:0;font-size:.92rem;color:rgba(242,236,226,.86)}
+.step .sp-es{font-size:.54rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:.4rem}
+
+/* --- testimonials ------------------------------------------- */
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3.2rem;perspective:1400px}
+.quote{
+  padding:2.2rem 1.8rem;border:1px solid rgba(214,178,101,.18);border-radius:3px;position:relative;
+  background:linear-gradient(170deg,rgba(19,30,51,.64),rgba(11,18,32,.42));
+  transform-style:preserve-3d;transition:transform .6s var(--ease),border-color .5s;margin:0;
+}
+.quote:hover{transform:rotateY(-5deg) translateZ(22px);border-color:var(--gold)}
+.quote::before{
+  content:"\201C";position:absolute;top:.1rem;left:1.2rem;font-family:var(--serif);font-size:4.4rem;
+  color:rgba(214,178,101,.28);line-height:1;
+}
+.quote p{font-family:var(--serif);font-size:1.04rem;line-height:1.66;color:rgba(242,236,226,.94);position:relative;margin:1.2rem 0 1.3rem}
+.quote footer{font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.quote footer span{display:block;color:rgba(242,236,226,.62);margin-top:.3rem;letter-spacing:.18em}
+
+/* --- FAQ ---------------------------------------------------- */
+.faq{margin-top:3rem;border-top:1px solid var(--hair-soft)}
+.faq-item{border-bottom:1px solid var(--hair-soft)}
+.faq-q{
+  width:100%;background:none;border:0;color:var(--ivory);text-align:left;cursor:pointer;
+  padding:1.5rem 3rem 1.5rem 0;font-family:var(--serif);font-size:clamp(1.02rem,1.6vw,1.28rem);
+  position:relative;transition:color .35s;
+}
+.faq-q:hover{color:var(--gold-lt)}
+.faq-q::after{
+  content:"";position:absolute;right:.4rem;top:50%;width:11px;height:11px;
+  border-right:1px solid var(--gold);border-bottom:1px solid var(--gold);
+  transform:translateY(-70%) rotate(45deg);transition:transform .45s var(--ease);
+}
+.faq-q[aria-expanded="true"]::after{transform:translateY(-30%) rotate(-135deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .55s var(--ease)}
+.faq-a p{padding:0 3rem 1.6rem 0;margin:0;color:rgba(242,236,226,.88)}
+
+/* --- contact ------------------------------------------------ */
+.contact-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(2rem,5vw,4rem);margin-top:3rem;align-items:start}
+form{display:grid;gap:1.1rem}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+.field label{display:block;font-size:.56rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem}
+.field input,.field select,.field textarea{
+  width:100%;background:rgba(9,14,25,.62);border:1px solid rgba(214,178,101,.22);border-radius:2px;
+  padding:.88rem .95rem;color:var(--ivory);font-family:var(--sans);font-size:.95rem;
+  transition:border-color .35s,box-shadow .35s,background .35s;
+}
+.field textarea{min-height:130px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--gold);background:rgba(9,14,25,.88);
+  box-shadow:0 0 0 3px rgba(214,178,101,.12);
+}
+.field select option{background:#0B1220;color:var(--ivory)}
+.err{display:block;font-size:.68rem;color:#EBA9A9;margin-top:.35rem;min-height:1em;letter-spacing:.04em}
+.field.bad input,.field.bad select,.field.bad textarea{border-color:#C46C6C}
+.formnote{font-size:.72rem;color:rgba(242,236,226,.64);margin:0}
+.success{
+  display:none;border:1px solid var(--gold);border-radius:3px;padding:2.2rem 1.8rem;text-align:center;
+  background:linear-gradient(165deg,rgba(30,44,72,.92),rgba(13,21,37,.88));
+}
+.success.on{display:block;animation:pop .6s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.success h3{font-size:1.7rem;margin:0 0 .6rem}
+form.hide{display:none}
+
+.contact-card{border:1px solid var(--hair-soft);border-radius:3px;padding:2rem 1.8rem;background:linear-gradient(170deg,rgba(19,30,51,.64),rgba(11,18,32,.42))}
+.contact-card h3{font-size:1.4rem;margin:0 0 1.2rem}
+.clist{list-style:none;padding:0;margin:0 0 1.5rem}
+.clist li{padding:.7rem 0;border-bottom:1px solid rgba(214,178,101,.12)}
+.clist a{text-decoration:none;color:rgba(242,236,226,.94);display:flex;justify-content:space-between;gap:1rem;align-items:baseline;transition:color .35s}
+.clist a:hover{color:var(--gold-lt)}
+.clist .lb-tag{font-size:.54rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);flex:none}
+.wa{width:100%;margin-bottom:.6rem}
+
+/* --- footer ------------------------------------------------- */
+.foot{padding:4.5rem 0 7rem;border-top:1px solid rgba(214,178,101,.18);position:relative}
+.foot-grid{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:2.5rem}
+.foot h4{font-size:.58rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin:0 0 1.1rem;font-family:var(--sans)}
+.foot ul{list-style:none;padding:0;margin:0;display:grid;gap:.55rem}
+.foot a{text-decoration:none;color:rgba(242,236,226,.82);font-size:.9rem;transition:color .35s}
+.foot a:hover{color:var(--gold-lt)}
+.foot-brand b{font-family:var(--serif);font-size:1.55rem;letter-spacing:.14em;font-weight:400;display:block;margin-bottom:.7rem}
+.foot-bottom{
+  margin-top:3.2rem;padding-top:1.6rem;border-top:1px solid rgba(214,178,101,.12);
+  display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;
+  font-size:.72rem;color:rgba(242,236,226,.66);
+}
+.diamond{display:block;width:9px;height:9px;border:1px solid var(--gold);transform:rotate(45deg);margin:0 auto 2.4rem}
+
+/* --- floating CTA ------------------------------------------- */
+.floatcta{
+  position:fixed;right:1.5rem;bottom:1.5rem;z-index:55;
+  display:inline-flex;align-items:center;gap:.6rem;text-decoration:none;
+  padding:.9rem 1.5rem;border-radius:99px;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;
+  color:#0B1220;background:linear-gradient(150deg,#F0DCA8,#C7A257);
+  box-shadow:0 18px 44px -18px rgba(214,178,101,.8);
+  transform:translateY(160%);transition:transform .6s var(--ease),box-shadow .4s;
+}
+.floatcta.on{transform:none}
+.floatcta:hover{box-shadow:0 24px 54px -18px rgba(214,178,101,.95)}
+.floatcta::before{content:"";width:6px;height:6px;background:#0B1220;transform:rotate(45deg)}
+
+/* --- lightbox ----------------------------------------------- */
+.lb{
+  position:fixed;inset:0;z-index:120;display:none;place-items:center;
+  background:radial-gradient(80% 80% at 50% 45%,rgba(11,18,32,.985),rgba(4,7,12,.995));
+  padding:clamp(1rem,4vw,3rem);
+}
+.lb.on{display:grid;animation:fade .4s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.lb-fig{margin:0;max-width:min(1100px,100%);display:grid;justify-items:center;gap:1rem}
+.lb-img{
+  max-width:100%;max-height:76vh;display:block;border:1px solid rgba(214,178,101,.38);
+  box-shadow:0 40px 110px -40px rgba(0,0,0,.95);background:#0B1220;
+}
+.lb-cap{font-size:.6rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin:0;text-align:center}
+.lb-close,.lb-nav{
+  position:absolute;background:rgba(16,25,43,.9);border:1px solid rgba(214,178,101,.5);color:var(--gold-lt);
+  cursor:pointer;border-radius:50%;display:grid;place-items:center;transition:border-color .3s,background .3s;
+}
+.lb-close{top:1.1rem;right:1.1rem;width:46px;height:46px;font-size:1.1rem}
+.lb-nav{top:50%;transform:translateY(-50%);width:52px;height:52px;font-size:1.4rem;font-family:var(--serif)}
+.lb-prev{left:1rem}.lb-next{right:1rem}
+.lb-close:hover,.lb-nav:hover{border-color:var(--gold);background:rgba(214,178,101,.16)}
+
+/* --- custom cursor ------------------------------------------ */
+.cursor,.cursor-lb{position:fixed;top:0;left:0;z-index:200;pointer-events:none}
+.cursor{
+  width:26px;height:26px;margin:-13px 0 0 -13px;border:1px solid rgba(214,178,101,.85);border-radius:50%;
+  transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),opacity .3s,background .35s;
+  opacity:0;
+}
+.cursor.big{width:106px;height:106px;margin:-53px 0 0 -53px;background:rgba(214,178,101,.06)}
+.cursor-lb{
+  font-size:.5rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold-lt);
+  margin:-6px 0 0 -46px;width:92px;text-align:center;opacity:0;transition:opacity .3s;
+}
+.cursor-lb .spin{display:block;animation:spinlbl 9s linear infinite}
+.cursor-lb.on{opacity:1}
+@keyframes spinlbl{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+body.cursor-on,body.cursor-on a,body.cursor-on button{cursor:none}
+@media (hover:none),(pointer:coarse){
+  .cursor,.cursor-lb{display:none!important}
+  body.cursor-on,body.cursor-on a,body.cursor-on button{cursor:auto}
+}
+
+/* --- reveal ------------------------------------------------- */
+.js .rev{opacity:0;transform:translateY(24px);transition:opacity .5s ease,transform .68s var(--ease)}
+.js .rev.in{opacity:1;transform:none}
+.js .rev.d1{transition-delay:.06s}.js .rev.d2{transition-delay:.12s}.js .rev.d3{transition-delay:.18s}
+
+/* --- responsive --------------------------------------------- */
+@media (max-width:1180px){
+  .links{display:none}
+  .burger{display:block}
+  .nav-cta .btn{display:none}
+}
+@media (max-width:1000px){
+  .hero-inner{grid-template-columns:1fr;gap:1.4rem}
+  .hero{padding-top:6.5rem;padding-bottom:4.5rem;min-height:auto}
+  .hero-stage{height:min(56vh,520px);min-height:350px;order:2}
+  .hero-copy{order:1}
+  .scrollcue{display:none}
+  .about-grid{grid-template-columns:1fr;gap:3rem}
+  .portrait-wrap{max-width:440px}
+  .portrait-tag{right:0}
+  .tiers{grid-template-columns:1fr;gap:1.1rem}
+  .tier.feat{--z:0px}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .quotes{grid-template-columns:1fr}
+  .contact-grid{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .gal-head{flex-direction:column;align-items:flex-start;gap:1rem}
+  .gal-head .side{text-align:left;display:flex;align-items:baseline;gap:.7rem}
+  .gal-head .side p{margin:0}
+}
+@media (max-width:640px){
+  body{font-size:15px}
+  .wrap,.wrap-n{width:min(100% - 1.7rem,var(--maxw))}
+  .sec{padding:4.4rem 0}
+  .hero-inner{width:min(100% - 1.7rem,1420px)}
+  .gal-stage{height:clamp(340px,50vh,460px)}
+  .hero-stage{height:min(46vh,420px);min-height:300px}
+  .f2{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr;gap:2rem}
+  .floatcta{right:.8rem;left:.8rem;bottom:.8rem;justify-content:center}
+  .sec-head .es{font-size:clamp(2.4rem,12.5vw,3.4rem)}
+  .wordmark .l1{font-size:clamp(2.9rem,15vw,4.2rem)}
+  .lb-nav{width:42px;height:42px}
+  .lb-prev{left:.35rem}.lb-next{right:.35rem}
+  .draghint{letter-spacing:.14em;font-size:.55rem;margin-top:.8rem}
+  .stage-ui{gap:.7rem;margin-top:1rem}
+  .fallgrid{grid-template-columns:1fr 1fr;gap:8px;padding:8px .85rem}
+  .fallgrid img{height:170px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .foil{animation:none}
+  .bg-stars,.bg-stars::after{animation:none}
+  .scrollcue i::after{animation:none}
+  .portrait::after{animation:none}
+  .js .rev{opacity:1;transform:none}
+  .js [data-foil]:not(.in) .foil,.js [data-foil]:not(.in) .sp{opacity:1;transform:none}
+  .cursor-lb .spin{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-field" aria-hidden="true"></div>
+<div class="bg-stars" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="bg-grain" aria-hidden="true"></div>
+
+<div class="cursor" aria-hidden="true"></div>
+<div class="cursor-lb" aria-hidden="true"><span class="spin">Drag · Girar</span></div>
+
+<a class="floatcta" href="#contacto" id="floatcta">Book a session</a>
+
+<!-- ============ NAV ============ -->
+<div class="navwrap">
+  <nav class="nav" id="nav" aria-label="Primary">
+    <div class="nav-in">
+      <a class="brand" href="#inicio"><b>HALIDE</b><span>Studio</span></a>
+      <div class="links" id="links">
+        <a href="#sobre">Estudio</a>
+        <a href="#bodas">Bodas</a>
+        <a href="#familiar">Familiar</a>
+        <a href="#maternidad">Maternidad</a>
+        <a href="#retratos">Retratos</a>
+        <a href="#smashcake">Smash Cake</a>
+        <a href="#inversion">Inversión</a>
+        <a href="#proceso">Proceso</a>
+        <span class="ul" id="ul" aria-hidden="true"></span>
+      </div>
+      <div class="nav-cta">
+        <a class="btn btn-gold btn-sm" href="#contacto">Reservar</a>
+        <button class="burger" id="burger" aria-expanded="false" aria-controls="mobmenu" aria-label="Open menu"><i></i><i></i><i></i></button>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<div class="mobmenu" id="mobmenu">
+  <a href="#sobre"><span>Estudio</span> <small>About</small></a>
+  <a href="#bodas"><span>Bodas</span> <small>Weddings</small></a>
+  <a href="#familiar"><span>Familiar</span> <small>Family</small></a>
+  <a href="#maternidad"><span>Maternidad</span> <small>Maternity</small></a>
+  <a href="#retratos"><span>Retratos</span> <small>Portraits</small></a>
+  <a href="#smashcake"><span>Smash Cake</span> <small>Turning one</small></a>
+  <a href="#inversion"><span>Inversión</span> <small>Packages</small></a>
+  <a href="#proceso"><span>Proceso</span> <small>How it works</small></a>
+  <a href="#testimonios"><span>Testimonios</span> <small>Kind words</small></a>
+  <a href="#faq"><span>Preguntas</span> <small>FAQ</small></a>
+  <a href="#contacto"><span>Contacto</span> <small>Book</small></a>
+  <a class="btn btn-gold" href="#contacto">Reservar sesión</a>
+</div>
+
+<main class="page">
+
+<!-- ============ HERO ============ -->
+<section id="inicio" class="hero">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <p class="kicker">Lincoln · Crete · Southeast Nebraska</p>
+      <h1 class="wordmark">
+        <span class="l1" data-foil>HALIDE</span>
+        <span class="l2" data-foil>STUDIO</span>
+      </h1>
+      <div class="hero-rule"></div>
+      <p class="tagline">Momentos que se quedan.<em>Light, held still.</em></p>
+      <p class="lede">A small, family-run studio for weddings, families, maternity and portraits —
+        photographed the way candlelight behaves: warm, unhurried, a little romantic.
+        Bilingual sessions, always.</p>
+      <div class="cta-row">
+        <a class="btn btn-gold" href="#contacto">Reservar sesión</a>
+        <a class="btn" href="#bodas">Ver el trabajo</a>
+      </div>
+      <p class="badge">Se habla español</p>
+    </div>
+    <div class="hero-stage stage" data-ring="hero">
+      <div class="stage-halo" aria-hidden="true"></div>
+    </div>
+  </div>
+  <a class="scrollcue" href="#sobre" aria-label="Scroll to about"><span>Desliza</span><i></i></a>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="sobre" class="sec">
+  <div class="wrap">
+    <div class="about-grid">
+      <div class="portrait-wrap rev">
+        <div class="portrait" id="portrait">
+          <img src="assets/retratos-4.jpg" alt="Studio portrait lit with a single warm light against a deep backdrop" width="854" height="1280">
+          <span class="portrait-tag">El estudio</span>
+        </div>
+      </div>
+      <div class="rev d1">
+        <p class="kicker">Detrás de la cámara · Behind the camera</p>
+        <h2 class="sec-head es" style="font-size:clamp(2.3rem,4.4vw,3.8rem);max-width:none" data-foil>Hola, soy Mirel</h2>
+        <p class="sec-head en" style="margin-bottom:1.6rem;max-width:none">Photographer &amp; founder, Halide Studio</p>
+        <p class="body-copy">I photograph the ten seconds nobody poses for — the breath before the vows,
+          the hand resting on a belly, the frosting-covered grin. My work leans warm and editorial:
+          golden hour by the water, deep navy studio backdrops, and the kind of light that makes a room
+          feel like it is holding its breath.</p>
+        <p class="body-copy">A <em>silver halide</em> is the tiny crystal in film that catches light and
+          refuses to let it go. That felt like the right name for what happens here.</p>
+        <ul class="trust">
+          <li>Bilingual sessions</li>
+          <li>Newborn-safe posing</li>
+          <li>Fully insured</li>
+          <li>Family-run studio</li>
+          <li>Se habla español</li>
+        </ul>
+        <p class="sig">— Mirel, Halide Studio</p>
+        <div class="cta-row"><a class="btn" href="#proceso">Cómo trabajamos</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BODAS ============ -->
+<section id="bodas" class="sec">
+  <div class="wrap">
+    <header class="sec-head gal-head rev">
+      <div class="txt">
+        <p class="kicker">Sí, quiero · The whole long day</p>
+        <h2 class="es" data-foil>Bodas</h2>
+        <p class="en">Weddings</p>
+        <p class="desc">Bright civic architecture, a long aisle, and the ninety seconds afterwards when
+          nobody knows where to put their hands. We photograph weddings quietly and stay until the last
+          song — documentary through the day, a little cinematic at golden hour.</p>
+      </div>
+      <div class="side"><div class="n">09</div><p>Imágenes</p></div>
+    </header>
+  </div>
+  <div class="stagewrap">
+    <div class="stage gal-stage" data-ring="boda">
+      <div class="stage-halo" aria-hidden="true"></div>
+    </div>
+    <p class="draghint">Arrastra para girar · Drag to spin · Tap a photograph to enlarge</p>
+    <div class="stage-ui">
+      <button class="rotbtn" data-rot="boda" data-dir="-1" aria-label="Previous wedding photograph">&#8249;</button>
+      <p class="counter" id="c-boda">01 / 09</p>
+      <button class="rotbtn" data-rot="boda" data-dir="1" aria-label="Next wedding photograph">&#8250;</button>
+      <button class="btn btn-sm" data-view="boda">Ver en grande</button>
+    </div>
+  </div>
+  <div class="wrap"><div class="cta-row"><a class="btn btn-gold" href="#contacto">Consultar fecha de boda</a></div></div>
+</section>
+
+<!-- ============ FAMILIAR ============ -->
+<section id="familiar" class="sec">
+  <div class="wrap">
+    <header class="sec-head gal-head rev">
+      <div class="txt">
+        <p class="kicker">Los nuestros · Everyone in one frame</p>
+        <h2 class="es" data-foil>Familiar</h2>
+        <p class="en">Family</p>
+        <p class="desc">Nobody stands still and that is entirely the point. Golden-hour fields, front
+          porches, grandparents who insist they photograph badly and never do. We keep it moving, warm,
+          and short enough that the toddlers stay on our side.</p>
+      </div>
+      <div class="side"><div class="n">08</div><p>Imágenes</p></div>
+    </header>
+  </div>
+  <div class="stagewrap">
+    <div class="stage gal-stage" data-ring="familiar">
+      <div class="stage-halo" aria-hidden="true"></div>
+    </div>
+    <p class="draghint">Arrastra para girar · Drag to spin · Tap a photograph to enlarge</p>
+    <div class="stage-ui">
+      <button class="rotbtn" data-rot="familiar" data-dir="-1" aria-label="Previous family photograph">&#8249;</button>
+      <p class="counter" id="c-familiar">01 / 08</p>
+      <button class="rotbtn" data-rot="familiar" data-dir="1" aria-label="Next family photograph">&#8250;</button>
+      <button class="btn btn-sm" data-view="familiar">Ver en grande</button>
+    </div>
+  </div>
+  <div class="wrap"><div class="cta-row"><a class="btn btn-gold" href="#contacto">Reservar sesión familiar</a></div></div>
+</section>
+
+<!-- ============ MATERNIDAD ============ -->
+<section id="maternidad" class="sec">
+  <div class="wrap">
+    <header class="sec-head gal-head rev">
+      <div class="txt">
+        <p class="kicker">La espera · The quiet before</p>
+        <h2 class="es" data-foil>Maternidad</h2>
+        <p class="en">Maternity</p>
+        <p class="desc">Golden hour by the water, long fabric, low sun. Maternity sessions are the calmest
+          hour on the calendar — we walk, we talk, and the pictures happen in between. Flowing gowns
+          available from the studio wardrobe.</p>
+      </div>
+      <div class="side"><div class="n">09</div><p>Imágenes</p></div>
+    </header>
+  </div>
+  <div class="stagewrap">
+    <div class="stage gal-stage" data-ring="maternidad">
+      <div class="stage-halo" aria-hidden="true"></div>
+    </div>
+    <p class="draghint">Arrastra para girar · Drag to spin · Tap a photograph to enlarge</p>
+    <div class="stage-ui">
+      <button class="rotbtn" data-rot="maternidad" data-dir="-1" aria-label="Previous maternity photograph">&#8249;</button>
+      <p class="counter" id="c-maternidad">01 / 09</p>
+      <button class="rotbtn" data-rot="maternidad" data-dir="1" aria-label="Next maternity photograph">&#8250;</button>
+      <button class="btn btn-sm" data-view="maternidad">Ver en grande</button>
+    </div>
+  </div>
+  <div class="wrap"><div class="cta-row"><a class="btn btn-gold" href="#contacto">Reservar maternidad</a></div></div>
+</section>
+
+<!-- ============ RETRATOS ============ -->
+<section id="retratos" class="sec">
+  <div class="wrap">
+    <header class="sec-head gal-head rev">
+      <div class="txt">
+        <p class="kicker">Una sola luz · One light, one look</p>
+        <h2 class="es" data-foil>Retratos</h2>
+        <p class="en">Portraits</p>
+        <p class="desc">Deep navy and rich brown backdrops, a single soft source, and enough time to stop
+          performing for the lens. Graduations, headshots, quinceañeras — or simply because it has been
+          too many years since the last good picture of you.</p>
+      </div>
+      <div class="side"><div class="n">09</div><p>Imágenes</p></div>
+    </header>
+  </div>
+  <div class="stagewrap">
+    <div class="stage gal-stage" data-ring="retratos">
+      <div class="stage-halo" aria-hidden="true"></div>
+    </div>
+    <p class="draghint">Arrastra para girar · Drag to spin · Tap a photograph to enlarge</p>
+    <div class="stage-ui">
+      <button class="rotbtn" data-rot="retratos" data-dir="-1" aria-label="Previous portrait photograph">&#8249;</button>
+      <p class="counter" id="c-retratos">01 / 09</p>
+      <button class="rotbtn" data-rot="retratos" data-dir="1" aria-label="Next portrait photograph">&#8250;</button>
+      <button class="btn btn-sm" data-view="retratos">Ver en grande</button>
+    </div>
+  </div>
+  <div class="wrap"><div class="cta-row"><a class="btn btn-gold" href="#contacto">Reservar retrato</a></div></div>
+</section>
+
+<!-- ============ SMASH CAKE ============ -->
+<section id="smashcake" class="sec">
+  <div class="wrap">
+    <header class="sec-head gal-head rev">
+      <div class="txt">
+        <p class="kicker">El primer añito · Turning one</p>
+        <h2 class="es" data-foil>Smash Cake</h2>
+        <p class="en">First birthday</p>
+        <p class="desc">Soft blush sets, one very good cake, and roughly four minutes of restraint before
+          it all goes sideways. We bring the backdrop and the wipes; you bring the birthday person.
+          The cake is included in the session fee.</p>
+      </div>
+      <div class="side"><div class="n">07</div><p>Imágenes</p></div>
+    </header>
+  </div>
+  <div class="stagewrap">
+    <div class="stage gal-stage" data-ring="smashcake">
+      <div class="stage-halo" aria-hidden="true"></div>
+    </div>
+    <p class="draghint">Arrastra para girar · Drag to spin · Tap a photograph to enlarge</p>
+    <div class="stage-ui">
+      <button class="rotbtn" data-rot="smashcake" data-dir="-1" aria-label="Previous smash cake photograph">&#8249;</button>
+      <p class="counter" id="c-smashcake">01 / 07</p>
+      <button class="rotbtn" data-rot="smashcake" data-dir="1" aria-label="Next smash cake photograph">&#8250;</button>
+      <button class="btn btn-sm" data-view="smashcake">Ver en grande</button>
+    </div>
+  </div>
+  <div class="wrap"><div class="cta-row"><a class="btn btn-gold" href="#contacto">Reservar smash cake</a></div></div>
+</section>
+
+<!-- ============ INVERSIÓN ============ -->
+<section id="inversion" class="sec">
+  <div class="wrap-n">
+    <span class="diamond" aria-hidden="true"></span>
+    <header class="sec-head center rev">
+      <p class="kicker center">La inversión · What it costs</p>
+      <h2 class="es" data-foil>Inversión</h2>
+      <p class="en">Investment</p>
+      <p class="desc">Three ways in. Every session includes a private online gallery, a personal print
+        release, and hand-finished editing — no batch presets.</p>
+    </header>
+    <div class="tiers" id="tiers">
+      <article class="tier rev">
+        <h3>La Sesión</h3>
+        <p class="es-sub">The short session</p>
+        <p class="price">$295</p>
+        <ul>
+          <li>45 minutes</li>
+          <li>1 location</li>
+          <li>20 edited images</li>
+          <li>Private online gallery</li>
+        </ul>
+        <a class="btn" href="#contacto">Elegir La Sesión</a>
+      </article>
+      <article class="tier feat rev d1">
+        <span class="flag">Most booked</span>
+        <h3>La Historia</h3>
+        <p class="es-sub">The full story</p>
+        <p class="price">$495</p>
+        <ul>
+          <li>90 minutes</li>
+          <li>2 looks · 2 locations</li>
+          <li>60 edited images</li>
+          <li>Print credit included</li>
+        </ul>
+        <a class="btn btn-gold" href="#contacto">Elegir La Historia</a>
+      </article>
+      <article class="tier rev d2">
+        <h3>Boda</h3>
+        <p class="es-sub">Wedding coverage</p>
+        <p class="price">from $1,850</p>
+        <ul>
+          <li>8 hours coverage</li>
+          <li>Second shooter</li>
+          <li>500+ edited images</li>
+          <li>Timeline planning call</li>
+        </ul>
+        <a class="btn" href="#contacto">Consultar boda</a>
+      </article>
+    </div>
+    <p class="inv-note">Payment plans available · Travel beyond Southeast Nebraska quoted per event ·
+      Todos los precios en USD.</p>
+  </div>
+</section>
+
+<!-- ============ PROCESO ============ -->
+<section id="proceso" class="sec">
+  <div class="wrap-n">
+    <header class="sec-head center rev">
+      <p class="kicker center">Sin misterio · No mystery</p>
+      <h2 class="es" data-foil>Proceso</h2>
+      <p class="en">How booking works</p>
+      <p class="desc">Four steps from first message to the box of prints on your shelf.</p>
+    </header>
+    <div class="steps">
+      <div class="step rev"><span class="num">01</span><span class="sp-es">Hablamos</span><h3>Say hello</h3><p>Send the form or a WhatsApp. We answer within two business days with availability and a short questionnaire.</p></div>
+      <div class="step rev d1"><span class="num">02</span><span class="sp-es">Planeamos</span><h3>Plan the light</h3><p>We choose the location, the hour and the palette together. Wardrobe guide and studio gowns included.</p></div>
+      <div class="step rev d2"><span class="num">03</span><span class="sp-es">Fotografiamos</span><h3>The session</h3><p>Unhurried, and led in English or Spanish. You will be talking and laughing far more than you are posing.</p></div>
+      <div class="step rev d3"><span class="num">04</span><span class="sp-es">Entregamos</span><h3>Delivery</h3><p>A private gallery in two to three weeks — weddings in about six — plus help ordering albums and prints.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIOS ============ -->
+<section id="testimonios" class="sec">
+  <div class="wrap-n">
+    <header class="sec-head center rev">
+      <p class="kicker center">Palabras amables · Kind words</p>
+      <h2 class="es" data-foil>Testimonios</h2>
+      <p class="en">Testimonials</p>
+    </header>
+    <!-- Sample testimonials - replace with real ones -->
+    <div class="quotes">
+      <figure class="quote rev">
+        <p>She caught my abuela wiping her eyes during the vows and I did not even know it happened. That one photograph is now the biggest frame in our house.</p>
+        <footer>Daniela R.<span>Wedding · Lincoln</span></footer>
+      </figure>
+      <figure class="quote rev d1">
+        <p>Our two-year-old refused to cooperate for the first twenty minutes and Mirel just kept shooting. Somehow every picture looks like the calmest morning of our lives.</p>
+        <footer>Kayla &amp; Ben T.<span>Family session · Crete</span></footer>
+      </figure>
+      <figure class="quote rev d2">
+        <p>Todo en español, sin prisa, y las fotos de mi embarazo junto al río quedaron preciosas. Volveremos para el primer añito.</p>
+        <footer>Marisol V.<span>Maternity · Southeast Nebraska</span></footer>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" class="sec">
+  <div class="wrap-n">
+    <header class="sec-head center rev">
+      <p class="kicker center">Preguntas · Good questions</p>
+      <h2 class="es" data-foil>Preguntas</h2>
+      <p class="en">Frequently asked</p>
+    </header>
+    <div class="faq">
+      <div class="faq-item">
+        <h3 style="margin:0"><button class="faq-q" aria-expanded="false" id="q1" aria-controls="a1">¿Hablan español? / Do you shoot in Spanish?</button></h3>
+        <div class="faq-a" id="a1" role="region" aria-labelledby="q1"><p>Sí — every session is led in whichever language your family is most comfortable in, and we switch mid-sentence all the time. Contracts, galleries and guides come in both.</p></div>
+      </div>
+      <div class="faq-item">
+        <h3 style="margin:0"><button class="faq-q" aria-expanded="false" id="q2" aria-controls="a2">How far ahead should we book?</button></h3>
+        <div class="faq-a" id="a2" role="region" aria-labelledby="q2"><p>Weddings: six to twelve months out, especially for autumn Saturdays. Portrait, family and maternity sessions usually two to four weeks. Last-minute dates do open up — always ask.</p></div>
+      </div>
+      <div class="faq-item">
+        <h3 style="margin:0"><button class="faq-q" aria-expanded="false" id="q3" aria-controls="a3">When do we see the photographs?</button></h3>
+        <div class="faq-a" id="a3" role="region" aria-labelledby="q3"><p>A small preview set lands within 48 hours. Full sessions are delivered in two to three weeks and weddings in about six, all in a private online gallery with a personal print release.</p></div>
+      </div>
+      <div class="faq-item">
+        <h3 style="margin:0"><button class="faq-q" aria-expanded="false" id="q4" aria-controls="a4">What if it rains, or the baby is having a day?</button></h3>
+        <div class="faq-a" id="a4" role="region" aria-labelledby="q4"><p>We reschedule once at no charge, no questions asked. Overcast skies are quietly some of our favourite light, so we only move a session if the weather truly will not cooperate.</p></div>
+      </div>
+      <div class="faq-item">
+        <h3 style="margin:0"><button class="faq-q" aria-expanded="false" id="q5" aria-controls="a5">Do you travel outside Lincoln and Crete?</button></h3>
+        <div class="faq-a" id="a5" role="region" aria-labelledby="q5"><p>Gladly. Southeast Nebraska is included; anywhere further is quoted simply and honestly with travel added at cost — and wherever the story takes us.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACTO ============ -->
+<section id="contacto" class="sec">
+  <div class="wrap-n">
+    <header class="sec-head center rev">
+      <p class="kicker center">Empecemos · Let's begin</p>
+      <h2 class="es" data-foil>Contacto</h2>
+      <p class="en">Book a session</p>
+      <p class="desc">Tell us the date you have in mind. We reply to every message within two business
+        days — en español o en inglés.</p>
+    </header>
+    <div class="contact-grid">
+      <div>
+        <!-- To go live: replace action with your Formspree endpoint (formspree.io/f/XXXXXX)
+             or add data-netlify="true" for Netlify Forms. Currently falls back to mailto. -->
+        <form id="bookform" action="mailto:hello@halidestudio.com" method="post" enctype="text/plain" novalidate>
+          <div class="f2">
+            <div class="field"><label for="name">Nombre / Name</label><input id="name" name="name" type="text" autocomplete="name" required><span class="err" id="e-name"></span></div>
+            <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required><span class="err" id="e-email"></span></div>
+          </div>
+          <div class="f2">
+            <div class="field"><label for="phone">Teléfono / Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" required><span class="err" id="e-phone"></span></div>
+            <div class="field"><label for="stype">Tipo de sesión / Session type</label>
+              <select id="stype" name="session_type" required>
+                <option value="">Elegir…</option>
+                <option>Boda / Wedding</option>
+                <option>Familiar / Family</option>
+                <option>Maternidad / Maternity</option>
+                <option>Retratos / Portraits</option>
+                <option>Smash Cake</option>
+                <option>Otro / Something else</option>
+              </select><span class="err" id="e-stype"></span></div>
+          </div>
+          <div class="field"><label for="date">Fecha preferida / Preferred date</label><input id="date" name="date" type="date"><span class="err" id="e-date"></span></div>
+          <div class="field"><label for="msg">Cuéntanos / Tell us about it</label><textarea id="msg" name="message" required placeholder="Where, when, who is in the pictures, and anything you are excited about."></textarea><span class="err" id="e-msg"></span></div>
+          <button class="btn btn-gold" type="submit">Enviar mensaje</button>
+          <p class="formnote">By sending you agree to be contacted about your session. No newsletters, ever.</p>
+        </form>
+        <div class="success" id="success" role="status" aria-live="polite">
+          <h3 class="foil">¡Gracias!</h3>
+          <p class="muted">Your message is on its way. We reply to every enquiry within two business days —
+            check your spam folder just in case, and feel free to send a WhatsApp in the meantime.</p>
+          <a class="btn btn-sm" href="#inicio">Volver al inicio</a>
+        </div>
+      </div>
+      <aside class="contact-card">
+        <h3>Directo · Straight to us</h3>
+        <!-- TODO: replace placeholder contact details -->
+        <a class="btn btn-gold wa" href="https://wa.me/14025550142">WhatsApp · (402) 555-0142</a>
+        <ul class="clist">
+          <li><a href="mailto:hello@halidestudio.com"><span>hello@halidestudio.com</span><span class="lb-tag">Email</span></a></li>
+          <li><a href="tel:+14025550142"><span>(402) 555-0142</span><span class="lb-tag">Phone</span></a></li>
+          <li><a href="https://instagram.com/mirel_photoart" rel="noopener"><span>@mirel_photoart</span><span class="lb-tag">Instagram</span></a></li>
+        </ul>
+        <p class="muted" style="font-size:.9rem;margin-bottom:1rem">Lincoln · Crete · Southeast Nebraska —
+          and wherever the story takes us.</p>
+        <p class="badge">Se habla español</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+  <div class="wrap-n">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <b class="foil">Halide Studio</b>
+        <p class="muted" style="font-size:.92rem;max-width:38ch">A silver halide is the crystal in film
+          that catches light and holds it. That is the whole job.</p>
+        <p class="badge" style="margin-top:.4rem">Se habla español</p>
+        <!-- TODO: replace placeholder contact details -->
+        <ul style="margin-top:1.6rem;gap:.45rem">
+          <li><a href="mailto:hello@halidestudio.com">hello@halidestudio.com</a></li>
+          <li><a href="tel:+14025550142">(402) 555-0142</a></li>
+          <li><a href="https://wa.me/14025550142">WhatsApp</a></li>
+        </ul>
+        <p class="muted" style="font-size:.8rem;margin:1.4rem 0 0">Lincoln · Crete · Southeast Nebraska
+          — and wherever the story takes us.</p>
+      </div>
+      <div>
+        <h4>Galerías</h4>
+        <ul>
+          <li><a href="#bodas">Bodas / Weddings</a></li>
+          <li><a href="#familiar">Familiar / Family</a></li>
+          <li><a href="#maternidad">Maternidad / Maternity</a></li>
+          <li><a href="#retratos">Retratos / Portraits</a></li>
+          <li><a href="#smashcake">Smash Cake</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Estudio</h4>
+        <ul>
+          <li><a href="#sobre">Sobre nosotros</a></li>
+          <li><a href="#inversion">Inversión</a></li>
+          <li><a href="#proceso">Proceso</a></li>
+          <li><a href="#faq">Preguntas</a></li>
+          <li><a href="#contacto">Contacto</a></li>
+          <li><a href="https://instagram.com/mirel_photoart" rel="noopener">Instagram @mirel_photoart</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="yr">2026</span> Halide Studio · halidestudio.com · Lincoln &amp; Crete, Nebraska</span>
+      <span>Nocturno — designed &amp; built in-house. One page, no templates.</span>
+    </div>
+  </div>
+</footer>
+
+</main>
+
+<!-- ============ LIGHTBOX ============ -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photograph viewer">
+  <button class="lb-close" id="lbClose" aria-label="Close viewer">&#10005;</button>
+  <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous photograph">&#8249;</button>
+  <button class="lb-nav lb-next" id="lbNext" aria-label="Next photograph">&#8250;</button>
+  <figure class="lb-fig">
+    <img class="lb-img" id="lbImg" src="assets/hero-1.jpg" alt="Black and white portrait holding a single magenta flower, by Halide Studio">
+    <figcaption class="lb-cap" id="lbCap">Halide Studio</figcaption>
+  </figure>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/perf-shim.js"></script>
+<script>
+/* =============================================================
+   NOCTURNO — interaction + WebGL cylindrical photo carousels
+   ============================================================= */
+(function(){
+"use strict";
+
+var RM   = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var MOBQ = window.matchMedia('(max-width: 780px)');
+var FINE = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+/* ---------- image sets (literal paths so the bundler can inline) ---------- */
+var SETS = {
+  hero: ["assets/hero-1.jpg","assets/boda-2.jpg","assets/maternidad-1.jpg","assets/retratos-2.jpg",
+         "assets/smashcake-3.jpg","assets/familiar-1.jpg","assets/boda-5.jpg","assets/retratos-6.jpg"],
+  boda: ["assets/boda-1.jpg","assets/boda-2.jpg","assets/boda-3.jpg","assets/boda-4.jpg","assets/boda-5.jpg",
+         "assets/boda-6.jpg","assets/boda-7.jpg","assets/boda-8.jpg","assets/boda-9.jpg"],
+  familiar: ["assets/familiar-1.jpg","assets/familiar-2.jpg","assets/familiar-3.jpg","assets/familiar-4.jpg",
+             "assets/familiar-5.jpg","assets/familiar-6.jpg","assets/familiar-7.jpg","assets/familiar-8.jpg"],
+  maternidad: ["assets/maternidad-1.jpg","assets/maternidad-2.jpg","assets/maternidad-3.jpg",
+               "assets/maternidad-4.jpg","assets/maternidad-5.jpg","assets/maternidad-6.jpg",
+               "assets/maternidad-7.jpg","assets/maternidad-8.jpg","assets/maternidad-9.jpg"],
+  retratos: ["assets/retratos-1.jpg","assets/retratos-2.jpg","assets/retratos-3.jpg","assets/retratos-4.jpg",
+             "assets/retratos-5.jpg","assets/retratos-6.jpg","assets/retratos-7.jpg","assets/retratos-8.jpg",
+             "assets/retratos-9.jpg"],
+  smashcake: ["assets/smashcake-1.jpg","assets/smashcake-2.jpg","assets/smashcake-3.jpg",
+              "assets/smashcake-4.jpg","assets/smashcake-5.jpg","assets/smashcake-6.jpg",
+              "assets/smashcake-7.jpg"]
+};
+var LABELS = {
+  hero:"Featured photograph", boda:"Wedding photograph", familiar:"Family photograph",
+  maternidad:"Maternity photograph", retratos:"Studio portrait", smashcake:"Smash cake photograph"
+};
+
+/* ================= NAV ================= */
+var nav = document.getElementById('nav');
+var burger = document.getElementById('burger');
+var mobmenu = document.getElementById('mobmenu');
+var linksBox = document.getElementById('links');
+var ulBar = document.getElementById('ul');
+var floatcta = document.getElementById('floatcta');
+
+burger.addEventListener('click', function(){
+  var open = burger.getAttribute('aria-expanded') === 'true';
+  burger.setAttribute('aria-expanded', String(!open));
+  burger.setAttribute('aria-label', open ? 'Open menu' : 'Close menu');
+  mobmenu.classList.toggle('open', !open);
+  document.body.style.overflow = !open ? 'hidden' : '';
+});
+Array.prototype.forEach.call(mobmenu.querySelectorAll('a'), function(a){
+  a.addEventListener('click', function(){
+    burger.setAttribute('aria-expanded','false');
+    burger.setAttribute('aria-label','Open menu');
+    mobmenu.classList.remove('open');
+    document.body.style.overflow = '';
+  });
+});
+
+/* smooth in-page navigation, driven from JS so programmatic scrolls stay instant */
+document.addEventListener('click', function(e){
+  var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+  if(!a) return;
+  var id = a.getAttribute('href');
+  if(!id || id === '#') return;
+  var t = document.querySelector(id);
+  if(!t) return;
+  e.preventDefault();
+  var top = t.getBoundingClientRect().top + (window.pageYOffset || 0) - (id === '#inicio' ? 0 : 66);
+  try{ window.scrollTo({top:top, behavior: RM ? 'auto' : 'smooth'}); }
+  catch(err){ window.scrollTo(0, top); }
+  if(t.setAttribute){ t.setAttribute('tabindex','-1'); }
+}, false);
+
+var navLinks = Array.prototype.slice.call(linksBox.querySelectorAll('a'));
+function moveUL(el){
+  if(!el){ ulBar.style.opacity = '0'; return; }
+  ulBar.style.opacity = '1';
+  ulBar.style.width = el.offsetWidth + 'px';
+  ulBar.style.transform = 'translateX(' + el.offsetLeft + 'px)';
+}
+navLinks.forEach(function(a){ a.addEventListener('mouseenter', function(){ moveUL(a); }); });
+linksBox.addEventListener('mouseleave', function(){ moveUL(linksBox.querySelector('a.active')); });
+
+/* ================= heading split + reveal ================= */
+function splitFoil(el){
+  var txt = el.textContent.trim(), out = '';
+  for(var i=0;i<txt.length;i++){
+    var ch = txt.charAt(i);
+    if(ch === ' '){ out += '<span class="sp" style="--i:'+i+'"></span>'; }
+    else {
+      var safe = ch === '&' ? '&amp;' : (ch === '<' ? '&lt;' : ch);
+      out += '<span class="foil" style="--i:'+i+';animation-delay:'+(-i*0.26).toFixed(2)+'s">'+safe+'</span>';
+    }
+  }
+  el.innerHTML = out;
+}
+var foilBlocks = Array.prototype.slice.call(document.querySelectorAll('[data-foil]'));
+foilBlocks.forEach(splitFoil);
+
+/* Reveal sweep. Deliberately NOT an IntersectionObserver: its callbacks get
+   starved while the WebGL rings are decoding textures, which left headings
+   invisible. A throttled rAF sweep is cheap and always on time. */
+var pending = Array.prototype.slice.call(document.querySelectorAll('.rev'))
+                .concat(foilBlocks);
+var sweepAcc = 0, sweepLast = 0;
+function sweepReveal(){
+  var vh = window.innerHeight, i = 0;
+  while(i < pending.length){
+    var el = pending[i];
+    var r = el.getBoundingClientRect();
+    if(r.top < vh * 1.05 && r.bottom > -vh * 0.35){
+      el.classList.add('in');
+      pending.splice(i, 1);
+    } else { i++; }
+  }
+}
+(function revealTick(ts){
+  if(pending.length){
+    if(!sweepLast || ts - sweepLast > 110){ sweepLast = ts; sweepReveal(); }
+    requestAnimationFrame(revealTick);
+  }
+})(0);
+sweepReveal();
+
+/* ================= FAQ accordion ================= */
+var faqBtns = Array.prototype.slice.call(document.querySelectorAll('.faq-q'));
+faqBtns.forEach(function(btn){
+  var panel = document.getElementById(btn.getAttribute('aria-controls'));
+  btn.addEventListener('click', function(){
+    var open = btn.getAttribute('aria-expanded') === 'true';
+    faqBtns.forEach(function(o){
+      if(o !== btn){
+        o.setAttribute('aria-expanded','false');
+        document.getElementById(o.getAttribute('aria-controls')).style.maxHeight = '0px';
+      }
+    });
+    btn.setAttribute('aria-expanded', String(!open));
+    panel.style.maxHeight = open ? '0px' : (panel.scrollHeight + 24) + 'px';
+  });
+});
+
+/* ================= booking form ================= */
+var form = document.getElementById('bookform');
+var success = document.getElementById('success');
+function setErr(id, msg){
+  var f = document.getElementById(id);
+  var e = document.getElementById('e-' + id);
+  if(e) e.textContent = msg || '';
+  if(f && f.parentNode) f.parentNode.classList.toggle('bad', !!msg);
+  return !msg;
+}
+form.addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var name  = document.getElementById('name').value.trim();
+  var email = document.getElementById('email').value.trim();
+  var phone = document.getElementById('phone').value.trim();
+  var stype = document.getElementById('stype').value;
+  var msg   = document.getElementById('msg').value.trim();
+  var ok = true;
+  ok = setErr('name',  name.length < 2 ? 'Please tell us your name.' : '') && ok;
+  ok = setErr('email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? '' : 'A valid email, please.') && ok;
+  ok = setErr('phone', phone.replace(/\D/g,'').length < 7 ? 'A number we can reach you on.' : '') && ok;
+  ok = setErr('stype', stype ? '' : 'Pick a session type.') && ok;
+  ok = setErr('msg',   msg.length < 10 ? 'A sentence or two is plenty.' : '') && ok;
+  if(!ok){
+    var bad = form.querySelector('.field.bad input, .field.bad select, .field.bad textarea');
+    if(bad) bad.focus();
+    return;
+  }
+  form.classList.add('hide');
+  success.classList.add('on');
+  try{ success.scrollIntoView({block:'center', behavior: RM ? 'auto' : 'smooth'}); }catch(e){}
+});
+
+/* ================= CSS-3D tilt ================= */
+if(FINE && !RM){
+  (function(){
+    var host = document.getElementById('tiers');
+    if(host){
+      var items = Array.prototype.slice.call(host.querySelectorAll('.tier'));
+      host.addEventListener('pointermove', function(e){
+        items.forEach(function(it){
+          var r = it.getBoundingClientRect();
+          var px = (e.clientX - r.left) / r.width - .5;
+          var py = (e.clientY - r.top) / r.height - .5;
+          var d = Math.abs(e.clientX - (r.left + r.width/2)) / (window.innerWidth * .5);
+          var k = Math.max(0, 1 - d);
+          it.style.setProperty('--ry', (px * 9 * k).toFixed(2) + 'deg');
+          it.style.setProperty('--rx', (-py * 9 * k).toFixed(2) + 'deg');
+        });
+      });
+      host.addEventListener('pointerleave', function(){
+        items.forEach(function(it){ it.style.setProperty('--ry','0deg'); it.style.setProperty('--rx','0deg'); });
+      });
+    }
+    var pw = document.querySelector('.portrait-wrap'), p = document.getElementById('portrait');
+    if(pw && p){
+      pw.addEventListener('pointermove', function(e){
+        var r = pw.getBoundingClientRect();
+        p.style.setProperty('--ry', (((e.clientX-r.left)/r.width - .5) * 13).toFixed(2) + 'deg');
+        p.style.setProperty('--rx', ((.5 - (e.clientY-r.top)/r.height) * 11).toFixed(2) + 'deg');
+      });
+      pw.addEventListener('pointerleave', function(){
+        p.style.setProperty('--ry','0deg'); p.style.setProperty('--rx','0deg');
+      });
+    }
+  })();
+}
+
+/* ================= custom cursor ================= */
+var cur = document.querySelector('.cursor'), curLb = document.querySelector('.cursor-lb');
+if(FINE){
+  document.body.classList.add('cursor-on');
+  var cx=0, cy=0, tx=0, ty=0, curSeen=false;
+  window.addEventListener('pointermove', function(e){
+    tx = e.clientX; ty = e.clientY;
+    if(!curSeen){ curSeen = true; cx = tx; cy = ty; cur.style.opacity = '1'; }
+  }, {passive:true});
+  (function loopCur(){
+    cx += (tx-cx)*0.22; cy += (ty-cy)*0.22;
+    var tr = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
+    cur.style.transform = tr; curLb.style.transform = tr;
+    requestAnimationFrame(loopCur);
+  })();
+  document.addEventListener('mouseleave', function(){ cur.style.opacity = '0'; });
+}
+function cursorBig(on){
+  if(!FINE) return;
+  cur.classList.toggle('big', on);
+  curLb.classList.toggle('on', on);
+}
+
+/* ================= scroll chrome ================= */
+var lastY = window.pageYOffset || 0, scrollDelta = 0, needScroll = true;
+var sectionEls = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+function onScroll(){
+  var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+  scrollDelta = y - lastY; lastY = y;
+  nav.classList.toggle('solid', y > 40);
+  nav.style.setProperty('--nrot', Math.min(6, y * 0.02).toFixed(2) + 'deg');
+  floatcta.classList.toggle('on', y > window.innerHeight * 0.7);
+  var active = null;
+  for(var i=0;i<sectionEls.length;i++){
+    var r = sectionEls[i].getBoundingClientRect();
+    if(r.top <= 150 && r.bottom > 150) active = sectionEls[i].id;
+  }
+  for(var j=0;j<navLinks.length;j++){
+    navLinks[j].classList.toggle('active', navLinks[j].getAttribute('href') === '#' + active);
+  }
+  moveUL(linksBox.querySelector('a.active'));
+}
+window.addEventListener('scroll', function(){ needScroll = true; }, {passive:true});
+
+/* ================= LIGHTBOX ================= */
+var lbEl = document.getElementById('lb'), lbImg = document.getElementById('lbImg'),
+    lbCap = document.getElementById('lbCap');
+var lbSet = 'hero', lbIdx = 0, lbLastFocus = null;
+function lbShow(){
+  var arr = SETS[lbSet];
+  lbIdx = ((lbIdx % arr.length) + arr.length) % arr.length;
+  lbImg.src = arr[lbIdx];
+  lbImg.alt = LABELS[lbSet] + ' ' + (lbIdx+1) + ' of ' + arr.length + ' by Halide Studio';
+  lbCap.textContent = LABELS[lbSet] + ' · ' + (lbIdx+1) + ' / ' + arr.length;
+}
+function lbOpen(set, idx){
+  lbLastFocus = document.activeElement;
+  lbSet = set; lbIdx = idx || 0; lbShow();
+  lbEl.classList.add('on'); document.body.style.overflow = 'hidden';
+  document.getElementById('lbClose').focus();
+}
+function lbClose(){
+  lbEl.classList.remove('on'); document.body.style.overflow = '';
+  if(lbLastFocus && lbLastFocus.focus) lbLastFocus.focus();
+}
+document.getElementById('lbClose').addEventListener('click', lbClose);
+document.getElementById('lbPrev').addEventListener('click', function(){ lbIdx--; lbShow(); });
+document.getElementById('lbNext').addEventListener('click', function(){ lbIdx++; lbShow(); });
+lbEl.addEventListener('click', function(e){ if(e.target === lbEl) lbClose(); });
+window.addEventListener('keydown', function(e){
+  if(!lbEl.classList.contains('on')) return;
+  if(e.key === 'Escape') lbClose();
+  else if(e.key === 'ArrowLeft'){ lbIdx--; lbShow(); }
+  else if(e.key === 'ArrowRight'){ lbIdx++; lbShow(); }
+});
+
+/* =============================================================
+   WEBGL — one canvas, per-section scissor viewports, one
+   cylindrical ring of photo planes per section.
+   ============================================================= */
+var RINGS = {};
+var stages = Array.prototype.slice.call(document.querySelectorAll('.stage'));
+
+Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function(b){
+  b.addEventListener('click', function(){
+    var k = b.getAttribute('data-view');
+    var r = RINGS[k];
+    lbOpen(k, r ? r.frontIndex() : 0);
+  });
+});
+
+var VERT = [
+"precision highp float;",
+"uniform float uTime; uniform float uBend; uniform float uSpin;",
+"varying vec2 vUv;",
+"void main(){",
+"  vUv = uv;",
+"  vec3 p = position;",
+"  p.z -= uBend * p.x * p.x;",
+"  p.z += sin(p.y * 1.15 + uTime * 0.55) * 0.016;",
+"  p.x += uSpin * 0.06 * p.y;",
+"  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);",
+"}"].join("\n");
+
+var FRAG = [
+"precision highp float;",
+"uniform sampler2D uTex;",
+"uniform float uHasTex, uTime, uAberr, uFront, uFace, uBlur, uOpacity, uImgA, uPlaneA, uHover;",
+"uniform vec3 uNavy, uGold, uOx;",
+"varying vec2 vUv;",
+"vec2 coverUv(vec2 uv){",
+"  vec2 o = uv;",
+"  if(uImgA > uPlaneA){ o.x = (uv.x - 0.5) * (uPlaneA / uImgA) + 0.5; }",
+"  else { o.y = (uv.y - 0.5) * (uImgA / uPlaneA) + 0.5; }",
+"  return o;",
+"}",
+"vec3 tap(vec2 uv, float ab){",
+"  vec2 dir = vec2(1.0, 0.3);",
+"  float r = texture2D(uTex, clamp(uv + dir*ab, 0.002, 0.998)).r;",
+"  float g = texture2D(uTex, clamp(uv,           0.002, 0.998)).g;",
+"  float b = texture2D(uTex, clamp(uv - dir*ab, 0.002, 0.998)).b;",
+"  return vec3(r, g, b);",
+"}",
+"void main(){",
+"  vec2 uv = coverUv(vUv);",
+"  float ab = uAberr * (0.35 + 0.65 * (1.0 - uFace));",
+"  vec3 col;",
+"  if(uHasTex > 0.5){",
+"    col = tap(uv, ab);",
+"    if(uBlur > 0.0012){",
+"      vec3 acc = col;",
+"      acc += tap(uv + vec2( uBlur, 0.0), ab);",
+"      acc += tap(uv + vec2(-uBlur, 0.0), ab);",
+"      acc += tap(uv + vec2(0.0,  uBlur), ab);",
+"      acc += tap(uv + vec2(0.0, -uBlur), ab);",
+"      acc += tap(uv + vec2( uBlur*0.7,  uBlur*0.7), ab);",
+"      acc += tap(uv + vec2(-uBlur*0.7, -uBlur*0.7), ab);",
+"      col = acc / 7.0;",
+"    }",
+"  } else {",
+"    float g1 = smoothstep(0.0, 1.5, vUv.y + vUv.x * 0.3);",
+"    col = mix(uNavy * 2.2, uOx * 0.9, g1);",
+"  }",
+"  /* a whisper of contrast so photographs sit richly on navy */",
+"  col = clamp((col - 0.5) * 1.06 + 0.5, 0.0, 1.0);",
+"  /* candlelight falloff + vignette, baked in */",
+"  float d = distance(vUv, vec2(0.5, 0.54));",
+"  float vig = smoothstep(0.98, 0.18, d);",
+"  col *= mix(0.58, 1.03, vig);",
+"  float lum = dot(col, vec3(0.299, 0.587, 0.114));",
+"  float head = 1.0 - smoothstep(0.45, 0.95, lum);",
+"  float warm = pow(smoothstep(0.9, 0.05, distance(vUv, vec2(0.3, 0.76))), 2.0);",
+"  col += uGold * (0.05 + 0.07 * uFront) * warm * head;",
+"  /* moving specular sheen band — light travelling over foil */",
+"  float band = sin((vUv.x * 1.45 + vUv.y * 0.62 - uTime * 0.15) * 6.28318);",
+"  float sh = pow(max(band, 0.0), 46.0);",
+"  col += uGold * sh * (0.05 + 0.20 * uFront + 0.22 * uHover) * head;",
+"  /* gold hairline frame, strongest on the plane facing us */",
+"  float bx = min(vUv.x, 1.0 - vUv.x) * uPlaneA;",
+"  float by = min(vUv.y, 1.0 - vUv.y);",
+"  float edge = min(bx, by);",
+"  float frame = smoothstep(0.014, 0.007, edge) - smoothstep(0.007, 0.002, edge) * 0.55;",
+"  col = mix(col, uGold * 1.15, clamp(frame, 0.0, 1.0) * (0.16 + 0.60 * uFront));",
+"  /* sink the far side of the ring into the navy */",
+"  col = mix(uNavy * 0.7, col, 0.14 + 0.86 * uFace);",
+"  float a = uOpacity * (0.12 + 0.88 * uFace);",
+"  gl_FragColor = vec4(col, a);",
+"}"].join("\n");
+
+var DVERT = [
+"precision highp float;",
+"attribute float aScale; attribute float aSeed;",
+"uniform float uTime; uniform float uPix;",
+"varying float vA;",
+"void main(){",
+"  vec3 p = position;",
+"  p.y += sin(uTime * 0.24 + aSeed * 6.28) * 0.6;",
+"  p.x += cos(uTime * 0.19 + aSeed * 4.10) * 0.45;",
+"  vec4 mv = modelViewMatrix * vec4(p, 1.0);",
+"  vA = 0.3 + 0.7 * (0.5 + 0.5 * sin(uTime * 0.9 + aSeed * 12.0));",
+"  gl_PointSize = aScale * uPix * (150.0 / max(-mv.z, 0.001));",
+"  gl_Position = projectionMatrix * mv;",
+"}"].join("\n");
+
+var DFRAG = [
+"precision highp float;",
+"uniform vec3 uGold; varying float vA;",
+"void main(){",
+"  vec2 c = gl_PointCoord - vec2(0.5);",
+"  float a = smoothstep(0.5, 0.0, length(c));",
+"  a *= a;",
+"  gl_FragColor = vec4(uGold * (0.75 + 0.45 * a), a * vA * 0.5);",
+"}"].join("\n");
+
+var PW = 2.62, PH = 3.48, RAD = 5.0, RAD_HERO = 4.05;
+var C_NAVY = new THREE.Color(0x0B1220);
+var C_GOLD = new THREE.Color(0xD6B265);
+var C_OX   = new THREE.Color(0x5B1E24);
+var SHARED_GEO = null;
+
+function Ring(el, key){
+  this.el = el; this.key = key;
+  this.srcs = SETS[key];
+  this.n = this.srcs.length;
+  this.step = Math.PI * 2 / this.n;
+  this.R = (key === 'hero') ? RAD_HERO : RAD;
+  this.rot = 0; this.target = 0; this.prevRot = 0; this.angVel = 0;
+  this.autoT = 0; this.visible = false; this.loaded = false;
+  this.dragging = false; this.hoverIdx = -1;
+  this.swayX = 0; this.swayY = 0; this.tSwayX = 0; this.tSwayY = 0;
+  this.dolly = 0; this.tDolly = 0; this.dist = 8;
+
+  this.scene = new THREE.Scene();
+  this.cam = new THREE.PerspectiveCamera(45, 1, 0.1, 80);
+  this.group = new THREE.Group();
+  this.scene.add(this.group);
+
+  if(!SHARED_GEO) SHARED_GEO = new THREE.PlaneGeometry(PW, PH, 14, 14);
+  this.meshes = [];
+  for(var i=0;i<this.n;i++){
+    var mat = new THREE.ShaderMaterial({
+      vertexShader: VERT, fragmentShader: FRAG, transparent: true,
+      depthWrite: false, depthTest: true, side: THREE.DoubleSide,
+      uniforms: {
+        uTex:{value:null}, uHasTex:{value:0}, uTime:{value:0}, uAberr:{value:0},
+        uFront:{value:0}, uFace:{value:1}, uBlur:{value:0}, uOpacity:{value:1},
+        uImgA:{value:0.78}, uPlaneA:{value:PW/PH}, uHover:{value:0},
+        uBend:{value:0.04}, uSpin:{value:0},
+        uNavy:{value:C_NAVY}, uGold:{value:C_GOLD}, uOx:{value:C_OX}
+      }
+    });
+    var m = new THREE.Mesh(SHARED_GEO, mat);
+    var a = i * this.step;
+    m.position.set(Math.sin(a) * this.R, 0, Math.cos(a) * this.R);
+    m.rotation.y = a;
+    m.userData.idx = i;
+    m.userData.a = a;
+    this.group.add(m);
+    this.meshes.push(m);
+  }
+
+  if(!RM){
+    var count = MOBQ.matches ? 44 : 150;
+    var pos = new Float32Array(count*3), sc = new Float32Array(count), sd = new Float32Array(count);
+    for(var j=0;j<count;j++){
+      pos[j*3]   = (Math.random()-0.5) * 16;
+      pos[j*3+1] = (Math.random()-0.5) * 9.5;
+      pos[j*3+2] = this.R + 0.6 + Math.random() * 5.4;
+      sc[j] = 0.34 + Math.random() * 0.92;
+      sd[j] = Math.random();
+    }
+    var dg = new THREE.BufferGeometry();
+    dg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    dg.setAttribute('aScale',   new THREE.BufferAttribute(sc, 1));
+    dg.setAttribute('aSeed',    new THREE.BufferAttribute(sd, 1));
+    this.dustMat = new THREE.ShaderMaterial({
+      vertexShader: DVERT, fragmentShader: DFRAG, transparent: true,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms:{ uTime:{value:0}, uPix:{value:1}, uGold:{value:C_GOLD} }
+    });
+    this.dust = new THREE.Points(dg, this.dustMat);
+    this.scene.add(this.dust);
+  }
+  this.ray = new THREE.Raycaster();
+  this.frame(16, 9);
+}
+
+Ring.prototype.frame = function(w, h){
+  var aspect = w / Math.max(h, 1);
+  if(this.cam.aspect !== aspect){
+    this.cam.aspect = aspect;
+    this.cam.updateProjectionMatrix();
+  }
+  var halfT = Math.tan(45 * Math.PI / 360);
+  var needH = PH / 0.82;
+  var needW = (PW / 0.56) / Math.max(aspect, 0.3);
+  this.dist = Math.max(needH, needW) / (2 * halfT);
+};
+
+Ring.prototype.load = function(){
+  if(this.loaded) return;
+  this.loaded = true;
+  var self = this;
+  var loader = new THREE.TextureLoader();
+  this.srcs.forEach(function(src, i){
+    var tex = loader.load(src, function(t){
+      var u = self.meshes[i].material.uniforms;
+      if(t.image && t.image.height){ u.uImgA.value = t.image.width / t.image.height; }
+      u.uTex.value = t;
+      u.uHasTex.value = 1;
+    });
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  });
+};
+
+Ring.prototype.frontIndex = function(){
+  var k = Math.round(this.rot / this.step);
+  return ((k % this.n) + this.n) % this.n;
+};
+Ring.prototype.snap = function(){
+  this.target = Math.round(this.target / this.step) * this.step;
+};
+
+Ring.prototype.update = function(t, dt){
+  if(!RM && !this.dragging){
+    this.autoT += dt;
+    if(this.autoT > 4.8){ this.autoT = 0; this.target += this.step; }
+  }
+  this.prevRot = this.rot;
+  this.rot += (this.target - this.rot) * (RM ? 1 : 0.10);
+  this.angVel = this.rot - this.prevRot;
+  this.group.rotation.y = -this.rot;
+
+  this.swayX += (this.tSwayX - this.swayX) * 0.055;
+  this.swayY += (this.tSwayY - this.swayY) * 0.055;
+  this.dolly += (this.tDolly - this.dolly) * 0.07;
+
+  this.cam.position.set(this.swayX, 0.14 + this.swayY * 0.7, this.R + this.dist + this.dolly);
+  this.cam.lookAt(0, 0, 0);
+
+  var aberr = Math.min(0.018, Math.abs(this.angVel) * 0.40);
+  for(var i=0;i<this.n;i++){
+    var m = this.meshes[i];
+    var wa = m.userData.a - this.rot;
+    var c = Math.cos(wa);
+    var pos = Math.max(0, c);
+    var u = m.material.uniforms;
+    u.uTime.value  = t;
+    u.uFace.value  = 0.05 + 0.95 * Math.pow(pos, 1.05);
+    u.uFront.value = Math.pow(pos, 10);
+    u.uAberr.value = aberr;
+    u.uBlur.value  = (1 - pos) * 0.009 + Math.min(0.02, Math.abs(this.angVel) * 0.05);
+    u.uSpin.value  = this.angVel * 2.0;
+    u.uHover.value += ((this.hoverIdx === i ? 1 : 0) - u.uHover.value) * 0.12;
+    var s = 1 + 0.13 * Math.pow(pos, 5);
+    m.scale.set(s, s, 1);
+    m.position.y = Math.sin(wa) * 0.05;
+  }
+  if(this.dustMat) this.dustMat.uniforms.uTime.value = t;
+
+  var cEl = document.getElementById('c-' + this.key);
+  if(cEl){
+    var fi = this.frontIndex() + 1;
+    var txt = (fi < 10 ? '0' + fi : fi) + ' / ' + (this.n < 10 ? '0' + this.n : this.n);
+    if(cEl.textContent !== txt) cEl.textContent = txt;
+  }
+};
+
+Ring.prototype.pick = function(nx, ny){
+  this.ray.setFromCamera({x:nx, y:ny}, this.cam);
+  var hits = this.ray.intersectObjects(this.meshes, false);
+  if(!hits.length) return -1;
+  return hits[0].object.userData.idx;
+};
+
+/* ---------- bootstrap ---------- */
+var canvas = document.getElementById('gl');
+var renderer = null, glOK = false;
+try{
+  renderer = new THREE.WebGLRenderer({
+    canvas: canvas, alpha: true, antialias: !MOBQ.matches, powerPreference: 'high-performance'
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MOBQ.matches ? 1.5 : 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.autoClear = false;
+  glOK = !!renderer.getContext();
+}catch(err){ glOK = false; }
+
+function buildFallback(){
+  canvas.style.display = 'none';
+  stages.forEach(function(el){
+    var key = el.getAttribute('data-ring');
+    var arr = SETS[key];
+    el.style.height = 'auto';
+    el.style.minHeight = '0';
+    var grid = document.createElement('div');
+    grid.className = 'fallgrid';
+    arr.forEach(function(src, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Enlarge ' + LABELS[key] + ' ' + (i+1));
+      var img = document.createElement('img');
+      img.src = src;
+      img.alt = LABELS[key] + ' ' + (i+1) + ' of ' + arr.length + ' by Halide Studio';
+      b.appendChild(img);
+      b.addEventListener('click', function(){ lbOpen(key, i); });
+      grid.appendChild(b);
+    });
+    el.appendChild(grid);
+  });
+}
+
+if(!glOK){
+  buildFallback();
+} else {
+ try{
+  stages.forEach(function(el){
+    var key = el.getAttribute('data-ring');
+    var r = new Ring(el, key);
+    RINGS[key] = r;
+    el.__ring = r;
+  });
+  RINGS.hero.load();
+  RINGS.hero.visible = true;
+
+  if('IntersectionObserver' in window){
+    var vio = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        var r = e.target.__ring;
+        if(!r) return;
+        r.visible = e.isIntersecting;
+        if(e.isIntersecting) r.load();
+      });
+    }, {rootMargin:'340px 0px 340px 0px', threshold:0});
+    stages.forEach(function(el){ vio.observe(el); });
+  } else {
+    stages.forEach(function(el){ el.__ring.visible = true; el.__ring.load(); });
+  }
+
+  /* ---- drag to spin / tap to enlarge / pointer sway ---- */
+  stages.forEach(function(el){
+    var r = el.__ring;
+    var down = false, lastX = 0, vx = 0, moved = 0, pid = null;
+    el.addEventListener('pointerdown', function(e){
+      if(e.button !== undefined && e.button !== 0) return;
+      down = true; r.dragging = true; moved = 0; vx = 0;
+      lastX = e.clientX; pid = e.pointerId;
+      try{ el.setPointerCapture(pid); }catch(er){}
+    });
+    el.addEventListener('pointermove', function(e){
+      var rect = el.getBoundingClientRect();
+      var nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      var ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+      if(!RM && FINE){ r.tSwayX = nx * 0.85; r.tSwayY = ny * 0.5; }
+      if(down){
+        var dx = e.clientX - lastX;
+        lastX = e.clientX;
+        moved += Math.abs(dx);
+        vx = dx;
+        r.target -= dx * 0.0062;
+      } else if(FINE){
+        r.hoverIdx = r.pick(nx, ny);
+      }
+    });
+    el.addEventListener('pointerup', function(e){
+      if(!down) return;
+      down = false; r.dragging = false;
+      try{ el.releasePointerCapture(pid); }catch(er){}
+      if(moved < 8){
+        var rect = el.getBoundingClientRect();
+        var nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        var ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+        var idx = r.pick(nx, ny);
+        if(idx >= 0) lbOpen(r.key, idx);
+      } else {
+        r.target -= vx * 0.030;
+        r.snap();
+      }
+      r.autoT = 0;
+    });
+    el.addEventListener('pointercancel', function(){
+      down = false; r.dragging = false; r.snap();
+    });
+    el.addEventListener('pointerenter', function(){ cursorBig(true); });
+    el.addEventListener('pointerleave', function(){
+      r.tSwayX = 0; r.tSwayY = 0; r.hoverIdx = -1; cursorBig(false);
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rot]'), function(b){
+    b.addEventListener('click', function(){
+      var r = RINGS[b.getAttribute('data-rot')];
+      if(!r) return;
+      r.target += r.step * parseFloat(b.getAttribute('data-dir'));
+      r.snap();
+      r.autoT = 0;
+    });
+  });
+
+  /* ---- sizing ---- */
+  var W = 0, H = 0;
+  function resize(){
+    W = window.innerWidth; H = window.innerHeight;
+    renderer.setSize(W, H, false);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+  }
+  resize();
+  var rzT;
+  window.addEventListener('resize', function(){ clearTimeout(rzT); rzT = setTimeout(resize, 120); });
+
+  /* ---- render loop ---- */
+  var clock = new THREE.Clock();
+  var scrollIdle = 0, snapped = true;
+  var pixR = renderer.getPixelRatio();
+  var keys = Object.keys(RINGS);
+
+  function loop(){
+    requestAnimationFrame(loop);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    var t = clock.elapsedTime;
+    if(needScroll){ needScroll = false; onScroll(); }
+    if(document.hidden) return;
+    if(W !== window.innerWidth || H !== window.innerHeight) resize();
+
+    var i, r;
+    if(scrollDelta !== 0 && !RM){
+      /* clamp so an anchor jump does not fling the ring across the page */
+      var sd = Math.max(-90, Math.min(90, scrollDelta));
+      for(i=0;i<keys.length;i++){
+        r = RINGS[keys[i]];
+        if(r.visible && !r.dragging){ r.target += sd * 0.0021; r.autoT = 0; }
+      }
+      scrollDelta = 0; scrollIdle = 0; snapped = false;
+    } else {
+      scrollDelta = 0;
+      scrollIdle += dt;
+      if(!snapped && scrollIdle > 0.4){
+        for(i=0;i<keys.length;i++){ if(!RINGS[keys[i]].dragging) RINGS[keys[i]].snap(); }
+        snapped = true;
+      }
+    }
+
+    /* batch layout reads before any GL work */
+    var jobs = [];
+    for(i=0;i<keys.length;i++){
+      r = RINGS[keys[i]];
+      if(!r.visible) continue;
+      var rc = r.el.getBoundingClientRect();
+      if(rc.bottom < -30 || rc.top > H + 30 || rc.width < 8 || rc.height < 8) continue;
+      jobs.push([r, rc]);
+    }
+    /* always clear — otherwise the last frame ghosts over later sections */
+    renderer.setScissorTest(false);
+    renderer.clear(true, true, true);
+    if(!jobs.length) return;
+    renderer.setScissorTest(true);
+
+    for(i=0;i<jobs.length;i++){
+      var rr = jobs[i][0], rect = jobs[i][1];
+      rr.frame(rect.width, rect.height);
+      var mid = (rect.top + rect.height / 2) / H;
+      rr.tDolly = (mid - 0.5) * 1.7;
+      if(rr.dustMat) rr.dustMat.uniforms.uPix.value = pixR;
+      rr.update(t, dt);
+      var y = H - rect.bottom;
+      renderer.setViewport(rect.left, y, rect.width, rect.height);
+      renderer.setScissor(rect.left, y, rect.width, rect.height);
+      renderer.render(rr.scene, rr.cam);
+    }
+    renderer.setScissorTest(false);
+  }
+  loop();
+
+  /* hero camera follows the pointer anywhere in the first screen */
+  if(FINE && !RM){
+    window.addEventListener('pointermove', function(e){
+      var h = RINGS.hero;
+      if(!h || !h.visible) return;
+      h.tSwayX = ((e.clientX / window.innerWidth) * 2 - 1) * 0.9;
+      h.tSwayY = -((e.clientY / window.innerHeight) * 2 - 1) * 0.5;
+    }, {passive:true});
+  }
+ }catch(err){
+   try{ buildFallback(); }catch(e2){}
+   if(window.console && console.warn) console.warn('NOCTURNO: WebGL scene failed, grid fallback shown.', err);
+ }
+}
+
+onScroll();
+})();
+</script>
+<a href="index.html" style="position:fixed;left:14px;top:auto;bottom:14px;z-index:99999;padding:.6rem 1rem;border-radius:999px;background:rgba(20,17,15,.82);color:#f6f2ec;font:600 11px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 22px -8px rgba(0,0,0,.6)">&larr; All five</a>
+</body>
+</html>

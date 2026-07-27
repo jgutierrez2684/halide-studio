@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Halide Studio — Light, held still.</title>
+<meta name="description" content="Halide Studio — warm, editorial photography in Lincoln, Crete and southeast Nebraska. Bodas, familia, maternidad, retratos y smash cake. Sesiones bilingües · bilingual sessions.">
+<meta name="theme-color" content="#F6F1E9">
+<style>
+/* ============================================================
+   ATELIER — Halide Studio
+   ivory editorial · infinite film gallery
+   ============================================================ */
+
+:root{
+  --paper:#F6F1E9;
+  --paper-2:#FBF8F3;
+  --ink:#191512;
+  --ink-60:rgba(25,21,18,.62);
+  --ink-40:rgba(25,21,18,.40);
+  --ink-14:rgba(25,21,18,.14);
+  --ink-08:rgba(25,21,18,.085);
+  --blush:#E3C3BC;
+  --champagne:#C2A277;
+  --sage:#9FA893;
+  --serif:Georgia,'Times New Roman',Times,serif;
+  --sans:system-ui,-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;
+  --gut:clamp(20px,5vw,90px);
+  --rule:1px solid var(--ink-14);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:auto}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:16px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body.locked{overflow:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--champagne);outline-offset:3px;border-radius:2px}
+
+/* ---------- type ---------- */
+.display{
+  font-family:var(--serif);font-weight:400;
+  letter-spacing:-.035em;line-height:.92;margin:0;
+  font-size:clamp(2.9rem,8.4vw,9rem);
+}
+.display.sm{font-size:clamp(2.15rem,5vw,4.3rem);letter-spacing:-.028em;line-height:1.04}
+.kicker{
+  font-family:var(--sans);font-size:.66rem;font-weight:500;
+  letter-spacing:.42em;text-transform:uppercase;color:var(--ink-60);
+  margin:0 0 1.5rem;display:flex;align-items:center;gap:1.1rem;
+}
+.kicker::before{content:"";width:clamp(28px,5vw,74px);height:1px;background:var(--ink);opacity:.45;flex:none}
+.kicker.center{justify-content:center}
+.kicker.center::after{content:"";width:clamp(28px,5vw,74px);height:1px;background:var(--ink);opacity:.45;flex:none}
+.en{font-family:var(--serif);font-style:italic;color:var(--ink-40);font-size:clamp(1.05rem,2.1vw,1.7rem);letter-spacing:.01em}
+.lede{font-size:clamp(.98rem,1.15vw,1.09rem);line-height:1.8;color:var(--ink-60);max-width:46ch}
+.tiny{font-size:.66rem;letter-spacing:.28em;text-transform:uppercase;color:var(--ink-40)}
+
+/* letters that rise + rotateX into place */
+.split{perspective:900px}
+.split .ln{display:block;overflow:hidden;padding-bottom:.16em}
+.split .ch{
+  display:inline-block;transform-style:preserve-3d;
+  transform:translate3d(0,105%,0) rotateX(-72deg);
+  opacity:0;transition:transform .62s cubic-bezier(.16,.9,.28,1),opacity .38s ease;
+  transition-delay:calc(var(--i) * 13ms);will-change:transform;
+}
+.split .ch.sp{width:.3em}
+.in .split .ch,.split.in .ch{transform:none;opacity:1}
+
+/* generic reveal */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .5s ease,transform .66s cubic-bezier(.16,.9,.28,1)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.07s}.rv.d2{transition-delay:.14s}.rv.d3{transition-delay:.21s}.rv.d4{transition-delay:.28s}
+
+/* ---------- chrome ---------- */
+#grain{
+  position:fixed;inset:-50px;z-index:80;pointer-events:none;opacity:.055;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:260px 260px;
+}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;z-index:4;pointer-events:none;display:block}
+#smooth{position:relative;z-index:5;will-change:transform}
+
+/* header */
+header.bar{
+  position:fixed;top:0;left:0;right:0;z-index:60;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:1rem;padding:.85rem var(--gut);
+  background:rgba(246,241,233,.94);
+  border-bottom:1px solid transparent;transition:border-color .5s ease,background .5s ease;
+}
+header.bar.solid{border-bottom-color:var(--ink-14);background:var(--paper)}
+.mark{font-family:var(--serif);font-size:1.06rem;letter-spacing:.34em;text-transform:uppercase;white-space:nowrap}
+.mark b{font-weight:400}
+.mark i{font-style:italic;letter-spacing:.06em;color:var(--ink-40);text-transform:none;font-size:.9em}
+nav.main{display:flex;gap:clamp(.9rem,1.7vw,2rem);align-items:center}
+nav.main a{
+  font-size:.63rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-60);
+  position:relative;padding:.35rem 0;transition:color .35s ease;
+}
+nav.main a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.16,.9,.28,1)}
+nav.main a:hover{color:var(--ink)}
+nav.main a:hover::after{transform:scaleX(1)}
+.bar .es{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--champagne);border:1px solid rgba(194,162,119,.5);padding:.34rem .6rem;border-radius:99px;white-space:nowrap}
+.burger{display:none;width:42px;height:42px;align-items:center;justify-content:center;flex-direction:column;gap:5px}
+.burger span{display:block;width:20px;height:1px;background:var(--ink);transition:transform .4s ease,opacity .3s ease}
+.burger.on span:nth-child(1){transform:translateY(3px) rotate(45deg)}
+.burger.on span:nth-child(2){opacity:0}
+.burger.on span:nth-child(3){transform:translateY(-3px) rotate(-45deg)}
+
+#mob{
+  position:fixed;inset:0;z-index:55;background:var(--paper);
+  display:flex;flex-direction:column;justify-content:center;gap:.2rem;
+  padding:5rem var(--gut) 3rem;
+  opacity:0;pointer-events:none;transform:translateY(-2%);
+  transition:opacity .5s ease,transform .6s cubic-bezier(.16,.9,.28,1);
+}
+#mob.open{opacity:1;pointer-events:auto;transform:none}
+#mob a{font-family:var(--serif);font-size:clamp(1.9rem,9vw,2.7rem);letter-spacing:-.02em;padding:.24rem 0;border-bottom:1px solid var(--ink-08)}
+#mob a small{font-family:var(--sans);font-size:.6rem;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-40);margin-left:.7rem;vertical-align:middle}
+#mob .mfoot{margin-top:2rem;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-40)}
+
+/* floating CTA */
+#float{
+  position:fixed;right:clamp(14px,2.4vw,34px);bottom:clamp(14px,2.4vw,34px);z-index:58;
+  display:inline-flex;align-items:center;gap:.7rem;
+  padding:.9rem 1.25rem;border-radius:99px;background:var(--ink);color:var(--paper);
+  font-size:.63rem;letter-spacing:.24em;text-transform:uppercase;
+  box-shadow:0 18px 44px -18px rgba(25,21,18,.75);
+  transform:translateY(220%);opacity:0;pointer-events:none;
+  transition:transform .7s cubic-bezier(.16,.9,.28,1),opacity .4s ease,background .4s ease;
+}
+#float.show{transform:none;opacity:1;pointer-events:auto}
+/* stand down where the page already offers a booking CTA */
+#float.show.hide{transform:translateY(220%);opacity:0;pointer-events:none}
+#float:hover{background:#2a231d}
+#float .dot{width:6px;height:6px;border-radius:50%;background:var(--blush);animation:pulse 2.6s infinite ease-in-out}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.6)}}
+
+/* cursor */
+#cur{
+  will-change:transform;
+  position:fixed;top:0;left:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
+  border:1px solid var(--ink);z-index:90;pointer-events:none;
+  display:none;align-items:center;justify-content:center;
+  transition:width .35s cubic-bezier(.16,.9,.28,1),height .35s cubic-bezier(.16,.9,.28,1),
+             margin .35s cubic-bezier(.16,.9,.28,1),background .35s ease,border-color .35s ease,opacity .3s ease;
+}
+#cur.on{display:flex}
+#cur span{font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;opacity:0;transition:opacity .3s ease;color:var(--paper);white-space:nowrap}
+#cur.big{width:88px;height:88px;margin:-44px 0 0 -44px;background:rgba(25,21,18,.86);border-color:transparent}
+#cur.big span{opacity:1}
+
+/* ---------- layout ---------- */
+main{position:relative;z-index:5}
+section{position:relative;padding:clamp(64px,8.6vw,126px) var(--gut)}
+.hairline{height:1px;background:var(--ink-14);transform:scaleX(0);transform-origin:left;transition:transform 1.5s cubic-bezier(.16,.9,.28,1)}
+.hairline.in{transform:scaleX(1)}
+
+/* ---------- HERO ---------- */
+#hero{
+  min-height:100svh;padding-top:clamp(88px,10.5vh,126px);padding-bottom:clamp(46px,7vh,80px);
+  display:flex;flex-direction:column;justify-content:center;overflow:hidden;
+}
+.hero-grid{position:relative;display:flex;flex-direction:column;align-items:center;perspective:1400px}
+.wordmark{
+  will-change:transform,opacity;
+  font-family:var(--serif);font-weight:400;line-height:.8;letter-spacing:-.05em;
+  font-size:clamp(3.6rem,16.8vw,16.4rem);text-align:center;margin:0;
+  position:relative;z-index:1;white-space:nowrap;color:var(--ink);
+}
+.wordmark .thin{color:transparent;-webkit-text-stroke:1px rgba(25,21,18,.42)}
+.hero-sub{
+  position:relative;z-index:3;margin:1.15rem 0 0;text-align:center;
+  font-size:.62rem;letter-spacing:.52em;text-indent:.52em;text-transform:uppercase;color:var(--ink-40);
+}
+.printwrap{
+  position:relative;z-index:2;margin:clamp(-124px,-9vw,-52px) 0 0;
+  width:clamp(200px,23.5vw,330px);transform-style:preserve-3d;
+}
+.print{
+  position:relative;transform-style:preserve-3d;will-change:transform;
+  transition:box-shadow .6s ease;
+  background:#fff;padding:11px 11px 46px;
+  box-shadow:0 40px 70px -34px rgba(25,21,18,.55),0 8px 18px -10px rgba(25,21,18,.28);
+}
+.print img{width:100%;height:auto;aspect-ratio:1024/1280;object-fit:cover;filter:saturate(.98) contrast(1.02)}
+.print figcaption{
+  position:absolute;left:14px;right:14px;bottom:14px;
+  display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;
+  font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-40);
+}
+.print figcaption em{font-family:var(--serif);font-style:italic;letter-spacing:.02em;text-transform:none;font-size:.72rem;color:var(--ink-60)}
+.hero-meta{
+  position:relative;z-index:3;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;
+  gap:1.6rem;margin-top:clamp(20px,2.6vw,36px);width:100%;
+}
+.hero-tag{font-family:var(--serif);font-size:clamp(1.35rem,3.1vw,2.5rem);letter-spacing:-.02em;line-height:1.12;margin:0;max-width:15ch}
+.hero-tag i{font-style:italic;color:var(--champagne)}
+.hero-right{display:flex;flex-direction:column;align-items:flex-start;gap:1.15rem;max-width:44ch}
+.loc{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-40);line-height:1.9}
+.btn{
+  display:inline-flex;align-items:center;gap:.85rem;padding:1.02rem 1.65rem;
+  background:var(--ink);color:var(--paper);border-radius:99px;
+  font-size:.63rem;letter-spacing:.24em;text-transform:uppercase;
+  transition:transform .45s cubic-bezier(.16,.9,.28,1),background .4s ease;will-change:transform;
+}
+.btn:hover{background:#2f2721}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink-14)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn .arw{transition:transform .45s cubic-bezier(.16,.9,.28,1)}
+.btn:hover .arw{transform:translateX(5px)}
+.cue{
+  position:absolute;left:50%;bottom:clamp(6px,1.4vh,18px);transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.7rem;z-index:6;
+  font-size:.55rem;letter-spacing:.34em;text-transform:uppercase;color:var(--ink-40);
+}
+.cue .bar{width:1px;height:40px;background:linear-gradient(var(--ink-40),transparent);position:relative;overflow:hidden}
+.cue .bar::after{content:"";position:absolute;inset:0;background:var(--ink);animation:drop 2.4s infinite cubic-bezier(.7,0,.3,1)}
+@keyframes drop{0%{transform:translateY(-100%)}55%,100%{transform:translateY(100%)}}
+
+/* ---------- ABOUT ---------- */
+#about .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(30px,5.5vw,88px);align-items:center}
+.portrait{position:relative;perspective:1000px}
+.portrait .frame{background:#fff;padding:12px 12px 40px;box-shadow:0 34px 60px -34px rgba(25,21,18,.45);transform-style:preserve-3d;will-change:transform}
+.portrait img{width:100%;height:clamp(320px,40vw,560px);object-fit:cover;object-position:center 30%}
+.portrait .cap{position:absolute;left:24px;bottom:14px;font-size:.55rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-40)}
+.about-body p{max-width:50ch}
+.about-body p+p{margin-top:1.15rem}
+.trust{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:2.1rem;padding-top:1.7rem;border-top:var(--rule)}
+.trust li{list-style:none;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-60);border:1px solid var(--ink-14);border-radius:99px;padding:.45rem .85rem}
+.trust li.gold{color:var(--champagne);border-color:rgba(194,162,119,.55)}
+.sigrow{display:flex;align-items:center;gap:1.1rem;margin-top:2rem}
+.sig{font-family:var(--serif);font-style:italic;font-size:1.9rem;letter-spacing:-.01em}
+
+/* ---------- MARQUEE ---------- */
+.marq{padding:clamp(28px,4vw,54px) 0;border-top:var(--rule);border-bottom:var(--rule);overflow:hidden;--sk:0deg}
+.marq .track{display:flex;width:max-content;animation:slide 44s linear infinite;transform:skewX(var(--sk));transition:transform .5s ease}
+.marq.rev .track{animation-direction:reverse}
+.marq span{
+  font-family:var(--serif);font-size:clamp(1.7rem,4.4vw,3.5rem);letter-spacing:-.02em;
+  padding:0 .45em;white-space:nowrap;color:var(--ink);
+}
+.marq span.o{color:transparent;-webkit-text-stroke:1px rgba(25,21,18,.32);font-style:italic}
+.marq span.dot{color:var(--blush)}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ---------- GALLERY ---------- */
+.gal{padding-top:clamp(34px,4vw,62px);padding-bottom:clamp(24px,2.6vw,40px)}
+.gal-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(18px,4vw,70px);align-items:end;margin-bottom:clamp(26px,3.6vw,50px)}
+.gal-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem .9rem}
+.gal-meta{display:flex;flex-direction:column;gap:1.05rem;align-items:flex-start}
+.numtag{font-family:var(--serif);font-size:.9rem;letter-spacing:.1em;color:var(--ink-40)}
+.strip{
+  position:relative;height:clamp(330px,45vw,560px);width:100vw;margin-left:calc(50% - 50vw);
+  touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;
+}
+.strip.drag{cursor:grabbing}
+.strip::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--ink-14) 18%,var(--ink-14) 82%,transparent);
+}
+.strip-hint{
+  position:absolute;left:50%;bottom:9px;transform:translateX(-50%);
+  font-size:.5rem;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-40);
+  pointer-events:none;display:flex;align-items:center;gap:.7rem;opacity:.9;
+}
+.strip-hint::before,.strip-hint::after{content:"";width:26px;height:1px;background:var(--ink-14)}
+.gal-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1.2rem;margin-top:clamp(22px,3vw,42px);padding-top:1.5rem;border-top:var(--rule)}
+.btn-line{
+  display:inline-flex;align-items:center;gap:.8rem;font-size:.63rem;letter-spacing:.24em;text-transform:uppercase;
+  padding-bottom:.35rem;border-bottom:1px solid var(--ink);transition:gap .4s ease,color .3s ease
+}
+.btn-line:hover{gap:1.3rem}
+
+/* filmstrip fallback / mobile */
+.film{display:none;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;
+  padding:4px 0 20px;width:100vw;margin-left:calc(50% - 50vw);
+  padding-left:var(--gut);padding-right:var(--gut);-webkit-overflow-scrolling:touch}
+.film::-webkit-scrollbar{height:2px}
+.film::-webkit-scrollbar-thumb{background:var(--ink-14)}
+.film figure{margin:0;flex:0 0 auto;scroll-snap-align:center;background:#fff;padding:8px 8px 26px;
+  box-shadow:0 20px 38px -26px rgba(25,21,18,.5);cursor:pointer}
+.film img{height:clamp(230px,44vw,330px);width:auto;object-fit:cover}
+.film figcaption{font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-40);padding-top:.5rem}
+body.nogl .strip{display:none}
+body.nogl .film{display:flex}
+body.nogl #gl{display:none}
+
+/* ---------- PACKAGES ---------- */
+#invest{background:linear-gradient(180deg,var(--paper) 0%,var(--paper-2) 40%,var(--paper) 100%)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.2vw,30px);perspective:1500px;margin-top:clamp(34px,4.5vw,64px)}
+.card{
+  position:relative;background:#fff;border:1px solid var(--ink-08);
+  padding:clamp(26px,2.6vw,42px) clamp(20px,2.2vw,34px) clamp(24px,2.4vw,36px);
+  transform-style:preserve-3d;will-change:transform;overflow:hidden;
+  box-shadow:0 26px 50px -34px rgba(25,21,18,.4);
+  transition:box-shadow .5s ease;display:flex;flex-direction:column;
+}
+.card .sheen{
+  position:absolute;inset:-40%;pointer-events:none;
+  background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.85) 47%,rgba(226,206,178,.5) 51%,transparent 62%);
+  opacity:0;transition:opacity .5s ease;
+}
+.card:hover .sheen{opacity:.9;mix-blend-mode:screen}
+.card.feat{background:var(--ink);color:var(--paper);border-color:var(--ink);box-shadow:0 44px 80px -40px rgba(25,21,18,.7)}
+.card.feat .amt,.card.feat h3{color:var(--paper)}
+.card.feat li{color:rgba(246,241,233,.66);border-color:rgba(246,241,233,.16)}
+.card.feat .tier{color:var(--blush)}
+.card.feat .btn{background:var(--paper);color:var(--ink)}
+.card.feat .btn:hover{background:var(--blush)}
+.tier{font-size:.58rem;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-40);margin-bottom:1.4rem;display:block}
+.card h3{font-family:var(--serif);font-weight:400;font-size:clamp(1.65rem,2.5vw,2.35rem);letter-spacing:-.025em;margin:0 0 .1rem}
+.card .en2{font-family:var(--serif);font-style:italic;color:var(--ink-40);font-size:.95rem;margin-bottom:1.5rem;display:block}
+.card.feat .en2{color:rgba(246,241,233,.5)}
+.card.feat .amt small{color:rgba(246,241,233,.55)}
+.card.feat .ribbon{background:var(--blush);color:var(--ink)}
+.amt{font-family:var(--serif);font-size:clamp(2.2rem,3.6vw,3.2rem);letter-spacing:-.04em;line-height:1;margin:0 0 1.6rem}
+.amt small{font-size:.28em;letter-spacing:.24em;text-transform:uppercase;font-family:var(--sans);vertical-align:.9em;margin-right:.5em;color:var(--ink-40)}
+.card ul{list-style:none;margin:0 0 2rem;padding:0;flex:1}
+.card li{font-size:.85rem;color:var(--ink-60);padding:.62rem 0;border-top:1px solid var(--ink-08)}
+.card li:first-child{border-top:0}
+.ribbon{position:absolute;top:0;right:0;background:var(--blush);color:var(--ink);font-size:.53rem;letter-spacing:.22em;text-transform:uppercase;padding:.45rem .8rem}
+.invest-note{margin-top:2.4rem;font-size:.78rem;color:var(--ink-40);text-align:center;letter-spacing:.02em}
+
+/* ---------- PROCESS ---------- */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(18px,2.6vw,44px);margin-top:clamp(34px,4.5vw,64px);perspective:1400px}
+.step{position:relative;padding-top:2rem;border-top:1px solid var(--ink-14);transform-style:preserve-3d}
+.step .n{font-family:var(--serif);font-size:clamp(2.6rem,5vw,4.4rem);line-height:.8;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1px rgba(25,21,18,.3);display:block;margin-bottom:1.1rem}
+.step h3{font-family:var(--serif);font-weight:400;font-size:1.42rem;letter-spacing:-.02em;margin:0 0 .2rem}
+.step .en3{font-family:var(--serif);font-style:italic;color:var(--ink-40);font-size:.92rem;display:block;margin-bottom:.8rem}
+.step p{font-size:.88rem;color:var(--ink-60);margin:0;line-height:1.75}
+
+/* ---------- TESTIMONIALS ---------- */
+#words{background:var(--paper-2);border-top:var(--rule);border-bottom:var(--rule)}
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,3.4vw,58px);margin-top:clamp(34px,4.5vw,60px)}
+blockquote{margin:0;display:flex;flex-direction:column;gap:1.3rem}
+blockquote p{font-family:var(--serif);font-size:clamp(1.08rem,1.55vw,1.42rem);line-height:1.5;letter-spacing:-.01em;margin:0}
+blockquote .qm{font-family:var(--serif);font-size:3.2rem;line-height:.4;color:var(--blush);height:1.1rem}
+blockquote footer{font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-40);margin-top:auto;padding-top:1rem;border-top:1px solid var(--ink-08)}
+
+/* ---------- FAQ ---------- */
+.faq{margin-top:clamp(30px,4vw,54px);border-top:var(--rule)}
+.q{border-bottom:var(--rule)}
+.q button{
+  width:100%;display:flex;justify-content:space-between;align-items:center;gap:1.5rem;
+  padding:clamp(18px,2.1vw,28px) 0;text-align:left;
+  font-family:var(--serif);font-size:clamp(1.05rem,1.65vw,1.5rem);letter-spacing:-.015em;
+}
+.q button .ic{flex:none;width:22px;height:22px;position:relative}
+.q button .ic::before,.q button .ic::after{content:"";position:absolute;background:var(--ink);transition:transform .45s cubic-bezier(.16,.9,.28,1)}
+.q button .ic::before{left:0;right:0;top:50%;height:1px}
+.q button .ic::after{top:0;bottom:0;left:50%;width:1px}
+.q.open button .ic::after{transform:scaleY(0)}
+.q .a{max-height:0;overflow:hidden;transition:max-height .55s cubic-bezier(.16,.9,.28,1)}
+.q .a p{margin:0 0 clamp(18px,2vw,26px);max-width:62ch;color:var(--ink-60);font-size:.94rem}
+
+/* ---------- CONTACT ---------- */
+#contacto .cwrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(34px,5vw,90px)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,1.6vw,22px)}
+.f{display:flex;flex-direction:column;gap:.55rem;position:relative}
+.f.full{grid-column:1/-1}
+.f label{font-size:.58rem;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-40)}
+.f input,.f select,.f textarea{
+  font:inherit;font-size:.95rem;color:var(--ink);background:transparent;
+  border:0;border-bottom:1px solid var(--ink-14);padding:.62rem 0;border-radius:0;
+  transition:border-color .35s ease;width:100%;
+}
+.f select{appearance:none;-webkit-appearance:none;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ink-40) 50%),linear-gradient(135deg,var(--ink-40) 50%,transparent 50%);
+  background-position:calc(100% - 9px) calc(50% + 1px),calc(100% - 4px) calc(50% + 1px);
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.f textarea{resize:vertical;min-height:96px}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-bottom-color:var(--ink)}
+.f .err{font-size:.62rem;letter-spacing:.06em;color:#a3574c;min-height:1em;text-transform:none}
+.f.bad input,.f.bad select,.f.bad textarea{border-bottom-color:#a3574c}
+.form .sub{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:1.2rem;margin-top:.6rem}
+.form .note{font-size:.68rem;color:var(--ink-40);max-width:34ch;line-height:1.6}
+#done{display:none;padding:clamp(26px,3vw,42px);border:1px solid var(--ink-14);background:#fff;text-align:center}
+#done.show{display:block}
+#done .display{margin-bottom:.7rem}
+.contact-side{display:flex;flex-direction:column;gap:1.6rem}
+.clist{list-style:none;margin:0;padding:0;border-top:var(--rule)}
+.clist li{border-bottom:var(--rule)}
+.clist a,.clist span{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:1.05rem 0;font-size:.95rem}
+.clist .k{font-size:.58rem;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-40)}
+.clist .v{font-family:var(--serif);font-size:1.12rem}
+.wa{display:inline-flex;align-items:center;gap:.8rem;padding:1rem 1.5rem;border-radius:99px;background:#25573f;color:#F6F1E9;font-size:.63rem;letter-spacing:.24em;text-transform:uppercase;transition:background .4s ease}
+.wa:hover{background:#2f6b4d}
+
+/* ---------- FOOTER ---------- */
+footer.site{padding:clamp(56px,7vw,96px) var(--gut) clamp(90px,7vw,60px);border-top:var(--rule)}
+.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:clamp(24px,4vw,60px)}
+.fgrid h4{font-size:.58rem;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-40);margin:0 0 1.3rem;font-weight:500}
+.fgrid ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.7rem}
+.fgrid a{font-size:.9rem;color:var(--ink-60);transition:color .3s ease}
+.fgrid a:hover{color:var(--ink)}
+.fbig{font-family:var(--serif);font-size:clamp(2.4rem,6vw,4.4rem);letter-spacing:-.045em;line-height:.9;margin:0 0 1rem}
+.fbot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;margin-top:clamp(40px,5vw,72px);padding-top:1.6rem;border-top:var(--rule);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-40)}
+
+/* ---------- LIGHTBOX ---------- */
+#lb{
+  position:fixed;inset:0;z-index:95;background:rgba(246,241,233,.985);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.1rem;
+  padding:clamp(46px,7vh,80px) clamp(16px,5vw,80px);
+  opacity:0;pointer-events:none;transition:opacity .45s ease;
+}
+#lb.open{opacity:1;pointer-events:auto}
+#lb .stage{position:relative;perspective:1200px;max-height:76vh;display:flex}
+#lb img{max-height:76vh;max-width:100%;width:auto;object-fit:contain;background:#fff;padding:10px;
+  box-shadow:0 50px 90px -46px rgba(25,21,18,.6);transform:rotateX(6deg) scale(.94);opacity:0;
+  transition:transform .8s cubic-bezier(.16,.9,.28,1),opacity .6s ease}
+#lb.open img{transform:none;opacity:1}
+#lb .lbcap{font-size:.6rem;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-40);text-align:center}
+#lb .nav{display:flex;gap:.8rem;align-items:center}
+#lb .nav button{width:46px;height:46px;border:1px solid var(--ink-14);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .3s ease,color .3s ease}
+#lb .nav button:hover{background:var(--ink);color:var(--paper)}
+#lb .x{position:absolute;top:clamp(14px,3vh,28px);right:clamp(14px,3vw,34px);width:46px;height:46px;border:1px solid var(--ink-14);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+#lb .x:hover{background:var(--ink);color:var(--paper)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1080px){
+  .cards,.steps,.quotes{grid-template-columns:repeat(2,1fr)}
+  .steps .step:nth-child(n+3){margin-top:.5rem}
+  .card.feat{grid-column:auto}
+}
+@media (max-width:860px){
+  nav.main,.bar .es{display:none}
+  .burger{display:flex}
+  #about .wrap,#contacto .cwrap{grid-template-columns:1fr}
+  .gal-head{grid-template-columns:1fr;align-items:start}
+  .portrait{max-width:340px}
+  .fgrid{grid-template-columns:1fr 1fr}
+  .fgrid .fbrand{grid-column:1/-1}
+}
+@media (max-width:780px){
+  .cue{display:none}
+  .print figcaption span{display:none}
+  .print{padding:9px 9px 34px}
+  .strip{display:none}
+  .film{display:flex}
+  #gl{display:none}
+  .hero-grid{align-items:stretch}
+  .wordmark{font-size:clamp(2.9rem,15.4vw,5.8rem)}
+  .printwrap{margin:-3vw auto 0;width:min(62vw,290px)}
+  .hero-meta{flex-direction:column;align-items:flex-start}
+  .hero-sub{font-size:.55rem;letter-spacing:.3em;text-indent:.3em;line-height:2}
+  .cards,.steps,.quotes{grid-template-columns:1fr}
+  .form{grid-template-columns:1fr}
+  #float{right:14px;bottom:14px;padding:.78rem 1.05rem;font-size:.58rem}
+  .fgrid{grid-template-columns:1fr}
+}
+@media (max-width:420px){
+  .kicker{letter-spacing:.3em;font-size:.6rem}
+  .trust li{font-size:.55rem}
+}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  .split .ch,.rv{opacity:1 !important;transform:none !important}
+  .hairline{transform:none !important}
+  .strip{display:none}
+  .film{display:flex}
+  #gl{display:none}
+  #cur{display:none !important}
+}
+</style>
+</head>
+<body>
+
+<div id="grain" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="cur" aria-hidden="true"><span>Ver / View</span></div>
+
+<header class="bar" id="bar">
+  <a class="mark" href="#hero" aria-label="Halide Studio — inicio"><b>Halide</b> <i>studio</i></a>
+  <nav class="main" aria-label="Principal">
+    <a href="#about">Historia</a>
+    <a href="#bodas">Bodas</a>
+    <a href="#familiar">Familiar</a>
+    <a href="#maternidad">Maternidad</a>
+    <a href="#retratos">Retratos</a>
+    <a href="#smashcake">Smash&nbsp;Cake</a>
+    <a href="#invest">Inversión</a>
+    <a href="#contacto">Contacto</a>
+  </nav>
+  <span class="es">Se habla español</span>
+  <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="mob">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<div id="mob" aria-hidden="true">
+  <a href="#about">Historia <small>About</small></a>
+  <a href="#bodas">Bodas <small>Weddings</small></a>
+  <a href="#familiar">Familiar <small>Family</small></a>
+  <a href="#maternidad">Maternidad <small>Maternity</small></a>
+  <a href="#retratos">Retratos <small>Portraits</small></a>
+  <a href="#smashcake">Smash Cake <small>One year</small></a>
+  <a href="#invest">Inversión <small>Investment</small></a>
+  <a href="#contacto">Contacto <small>Booking</small></a>
+  <p class="mfoot">Se habla español · @mirel_photoart</p>
+</div>
+
+<a href="#contacto" id="float"><span class="dot"></span> Reservar sesión</a>
+
+<div id="smooth">
+<main>
+
+  <!-- ================= HERO ================= -->
+  <section id="hero">
+    <div class="hero-grid">
+      <h1 class="wordmark" id="wm" aria-label="Halide Studio">HAL<span class="thin">IDE</span></h1>
+
+      <div class="printwrap" id="printwrap">
+        <figure class="print" id="print">
+          <img src="assets/hero-1.jpg" alt="Retrato en blanco y negro de una mujer sosteniendo una flor magenta — Halide Studio" width="1024" height="1280" fetchpriority="high">
+          <figcaption><em>No.&nbsp;01 — La flor</em><span>Silver print</span></figcaption>
+        </figure>
+      </div>
+      <p class="hero-sub">Halide&nbsp;Studio · Fotografía · Nebraska</p>
+
+      <div class="hero-meta">
+        <p class="hero-tag rv">Light, <i>held still.</i></p>
+        <div class="hero-right">
+          <p class="loc rv d1">Momentos que se quedan.<br>Lincoln · Crete · Southeast Nebraska —<br>and wherever the story takes us.</p>
+          <div class="rv d2" style="display:flex;gap:.7rem;flex-wrap:wrap">
+            <a class="btn" href="#contacto">Reservar sesión <span class="arw">&#8594;</span></a>
+            <a class="btn ghost" href="#bodas">Ver el trabajo</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cue" aria-hidden="true"><span>Scroll</span><span class="bar"></span></div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section id="about">
+    <div class="wrap">
+      <div class="portrait rv">
+        <div class="frame" id="pframe">
+          <img src="assets/familiar-5.jpg" alt="Madre e hija abrazadas durante una sesión familiar a la hora dorada" width="854" height="1280" loading="lazy">
+        </div>
+        <span class="cap">Del archivo — Crete, NE</span>
+      </div>
+      <div class="about-body">
+        <p class="kicker">Detrás de la cámara / Behind the camera</p>
+        <h2 class="display sm" data-split>Fotografío como quien imprime a mano.</h2>
+        <p class="en" style="margin:.7rem 0 1.9rem">I photograph the way a print is made — slowly, warmly, by hand.</p>
+        <p class="lede">Soy Mirel, y Halide Studio es mi cuarto oscuro. Empecé con una cámara prestada y una obsesión por la luz de las seis de la tarde. Hoy hago retratos para familias del sureste de Nebraska: bodas en el juzgado, primeras panzas junto al agua, bebés que destrozan su primer pastel.</p>
+        <p class="lede">My sessions are unhurried and a little bit playful. We walk, we talk, we let the kids be kids — and somewhere in there the real pictures happen. Every gallery is hand-edited, never batch-filtered, and delivered ready to print at any size you love.</p>
+        <p class="lede" style="color:var(--ink-40);font-size:.92rem;border-left:1px solid var(--ink-14);padding-left:1.1rem;margin-top:1.4rem"><em>Un haluro de plata</em> es el cristal que atrapa la luz y la sostiene. Me pareció el nombre correcto — <em>a silver halide holds the light long enough to keep it.</em></p>
+        <ul class="trust">
+          <li class="gold">Se habla español</li>
+          <li>Bilingual sessions</li>
+          <li>Newborn-safe posing</li>
+          <li>Fully insured</li>
+          <li>Family-run studio</li>
+        </ul>
+        <div class="sigrow">
+          <span class="sig">Mirel</span>
+          <span class="tiny">@mirel_photoart</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MARQUEE ================= -->
+  <div class="marq" id="marq1" aria-hidden="true">
+    <div class="track">
+      <span>bodas</span><span class="dot">·</span><span class="o">weddings</span><span class="dot">·</span><span>maternidad</span><span class="dot">·</span><span class="o">maternity</span><span class="dot">·</span><span>familia</span><span class="dot">·</span><span class="o">family</span><span class="dot">·</span><span>retratos</span><span class="dot">·</span><span class="o">portraits</span><span class="dot">·</span><span>smash&nbsp;cake</span><span class="dot">·</span>
+      <span>bodas</span><span class="dot">·</span><span class="o">weddings</span><span class="dot">·</span><span>maternidad</span><span class="dot">·</span><span class="o">maternity</span><span class="dot">·</span><span>familia</span><span class="dot">·</span><span class="o">family</span><span class="dot">·</span><span>retratos</span><span class="dot">·</span><span class="o">portraits</span><span class="dot">·</span><span>smash&nbsp;cake</span><span class="dot">·</span>
+    </div>
+  </div>
+
+  <!-- ================= GALLERIES ================= -->
+  <section class="gal" id="bodas" data-gal="boda">
+    <div class="gal-head">
+      <div>
+        <p class="kicker">El día más largo / The long day</p>
+        <div class="gal-title"><h2 class="display" data-split>Bodas</h2><span class="en">Weddings</span></div>
+      </div>
+      <div class="gal-meta">
+        <p class="lede">Del juzgado a la última canción. Cubro la boda como quien escribe una carta: los detalles pequeños, las manos, la abuela que llora al fondo. Documentary-leaning, softly directed when it helps.</p>
+        <span class="numtag">IX — nueve fotografías</span>
+      </div>
+    </div>
+    <div class="strip" data-strip role="region" aria-label="Galería de bodas — arrastra para explorar">
+      <div class="strip-hint">arrastra · drag · click to view</div>
+    </div>
+    <div class="film" data-film role="region" aria-label="Galería de bodas"></div>
+    <div class="gal-foot">
+      <a class="btn-line" href="#contacto">Consultar fecha de boda <span class="arw">&#8594;</span></a>
+      <span class="tiny">Coverage from 8 hours · second shooter available</span>
+    </div>
+  </section>
+
+  <section class="gal" id="familiar" data-gal="familiar">
+    <div class="gal-head">
+      <div>
+        <p class="kicker">La gente que te toca / Your people</p>
+        <div class="gal-title"><h2 class="display" data-split>Familiar</h2><span class="en">Family</span></div>
+      </div>
+      <div class="gal-meta">
+        <p class="lede">Nadie tiene que portarse bien. Dejamos que los niños corran, que el papá haga el chiste malo, y fotografío lo que pasa entre pose y pose. That's where the picture you keep on the fridge comes from.</p>
+        <span class="numtag">VIII — ocho fotografías</span>
+      </div>
+    </div>
+    <div class="strip" data-strip role="region" aria-label="Galería familiar — arrastra para explorar">
+      <div class="strip-hint">arrastra · drag · click to view</div>
+    </div>
+    <div class="film" data-film role="region" aria-label="Galería familiar"></div>
+    <div class="gal-foot">
+      <a class="btn-line" href="#contacto">Reservar sesión familiar <span class="arw">&#8594;</span></a>
+      <span class="tiny">Golden hour, parks &amp; at-home sessions</span>
+    </div>
+  </section>
+
+  <section class="gal" id="maternidad" data-gal="maternidad">
+    <div class="gal-head">
+      <div>
+        <p class="kicker">La espera / The waiting</p>
+        <div class="gal-title"><h2 class="display" data-split>Maternidad</h2><span class="en">Maternity</span></div>
+      </div>
+      <div class="gal-meta">
+        <p class="lede">Vestidos largos, agua quieta y la última luz del día. Fotografiamos alrededor de la semana 30–34, cuando la panza ya cuenta la historia sola y todavía te sientes cómoda caminando.</p>
+        <span class="numtag">IX — nueve fotografías</span>
+      </div>
+    </div>
+    <div class="strip" data-strip role="region" aria-label="Galería de maternidad — arrastra para explorar">
+      <div class="strip-hint">arrastra · drag · click to view</div>
+    </div>
+    <div class="film" data-film role="region" aria-label="Galería de maternidad"></div>
+    <div class="gal-foot">
+      <a class="btn-line" href="#contacto">Reservar maternidad <span class="arw">&#8594;</span></a>
+      <span class="tiny">Client gown closet · sizes XS–3X</span>
+    </div>
+  </section>
+
+  <section class="gal" id="retratos" data-gal="retratos">
+    <div class="gal-head">
+      <div>
+        <p class="kicker">Una silla, una luz / One chair, one light</p>
+        <div class="gal-title"><h2 class="display" data-split>Retratos</h2><span class="en">Portraits</span></div>
+      </div>
+      <div class="gal-meta">
+        <p class="lede">Fondo azul marino, fondo café, y un solo foco suave. Para graduación, para el trabajo, o simplemente porque hace años que nadie te fotografía a ti. Studio portraits with somewhere to put your hands.</p>
+        <span class="numtag">IX — nueve fotografías</span>
+      </div>
+    </div>
+    <div class="strip" data-strip role="region" aria-label="Galería de retratos — arrastra para explorar">
+      <div class="strip-hint">arrastra · drag · click to view</div>
+    </div>
+    <div class="film" data-film role="region" aria-label="Galería de retratos"></div>
+    <div class="gal-foot">
+      <a class="btn-line" href="#contacto">Reservar retrato <span class="arw">&#8594;</span></a>
+      <span class="tiny">Graduación · headshots · quinceañera</span>
+    </div>
+  </section>
+
+  <section class="gal" id="smashcake" data-gal="smashcake">
+    <div class="gal-head">
+      <div>
+        <p class="kicker">El primer año / The first year</p>
+        <div class="gal-title"><h2 class="display" data-split>Smash Cake</h2><span class="en">One year old</span></div>
+      </div>
+      <div class="gal-meta">
+        <p class="lede">Un pastel, un bebé, y cero reglas. Montamos el set en tonos suaves, dejamos que la destrucción ocurra, y terminamos con la bañera. Bring a change of clothes — for the baby and for you.</p>
+        <span class="numtag">VII — siete fotografías</span>
+      </div>
+    </div>
+    <div class="strip" data-strip role="region" aria-label="Galería smash cake — arrastra para explorar">
+      <div class="strip-hint">arrastra · drag · click to view</div>
+    </div>
+    <div class="film" data-film role="region" aria-label="Galería smash cake"></div>
+    <div class="gal-foot">
+      <a class="btn-line" href="#contacto">Reservar smash cake <span class="arw">&#8594;</span></a>
+      <span class="tiny">Cake, backdrop &amp; cleanup included</span>
+    </div>
+  </section>
+
+  <div class="marq rev" id="marq2" aria-hidden="true">
+    <div class="track">
+      <span class="o">luz</span><span class="dot">·</span><span>light</span><span class="dot">·</span><span class="o">quiet</span><span class="dot">·</span><span>papel</span><span class="dot">·</span><span class="o">paper</span><span class="dot">·</span><span>calma</span><span class="dot">·</span><span class="o">grain</span><span class="dot">·</span><span>memoria</span><span class="dot">·</span>
+      <span class="o">luz</span><span class="dot">·</span><span>light</span><span class="dot">·</span><span class="o">quiet</span><span class="dot">·</span><span>papel</span><span class="dot">·</span><span class="o">paper</span><span class="dot">·</span><span>calma</span><span class="dot">·</span><span class="o">grain</span><span class="dot">·</span><span>memoria</span><span class="dot">·</span>
+    </div>
+  </div>
+
+  <!-- ================= INVESTMENT ================= -->
+  <section id="invest">
+    <p class="kicker center" style="justify-content:center">Inversión / Investment</p>
+    <h2 class="display sm" data-split style="text-align:center">Tres maneras de empezar.</h2>
+    <p class="en" style="text-align:center;display:block;margin:.8rem 0 0">Three ways to begin — all include a hand-edited online gallery.</p>
+
+    <div class="cards" id="cards">
+      <article class="card" data-tilt>
+        <span class="sheen" aria-hidden="true"></span>
+        <span class="tier">Uno</span>
+        <h3>La Sesión</h3><span class="en2">The Session</span>
+        <p class="amt"><small>usd</small>295</p>
+        <ul>
+          <li>45 minutos de sesión</li>
+          <li>1 locación a elegir</li>
+          <li>20 imágenes editadas a mano</li>
+          <li>Galería en línea privada</li>
+          <li>Impresión digital sin marca de agua</li>
+        </ul>
+        <a class="btn ghost" href="#contacto">Reservar <span class="arw">&#8594;</span></a>
+      </article>
+
+      <article class="card feat" data-tilt>
+        <span class="sheen" aria-hidden="true"></span>
+        <span class="ribbon">Most booked</span>
+        <span class="tier">Dos</span>
+        <h3>La Historia</h3><span class="en2">The Story</span>
+        <p class="amt"><small>usd</small>495</p>
+        <ul>
+          <li>90 minutos de sesión</li>
+          <li>2 looks / 2 locaciones</li>
+          <li>60 imágenes editadas a mano</li>
+          <li>Crédito de impresión incluido</li>
+          <li>Guía de vestuario bilingüe</li>
+        </ul>
+        <a class="btn" href="#contacto">Reservar <span class="arw">&#8594;</span></a>
+      </article>
+
+      <article class="card" data-tilt>
+        <span class="sheen" aria-hidden="true"></span>
+        <span class="tier">Tres</span>
+        <h3>Boda</h3><span class="en2">Wedding</span>
+        <p class="amt"><small>desde</small>1,850</p>
+        <ul>
+          <li>8 horas de cobertura</li>
+          <li>Segundo fotógrafo incluido</li>
+          <li>500+ imágenes editadas</li>
+          <li>Sesión de compromiso opcional</li>
+          <li>Entrega en 4–6 semanas</li>
+        </ul>
+        <a class="btn ghost" href="#contacto">Consultar <span class="arw">&#8594;</span></a>
+      </article>
+    </div>
+    <p class="invest-note">Los precios son un punto de partida — cada historia se cotiza aparte. Payment plans available · se aceptan planes de pago.</p>
+  </section>
+
+  <!-- ================= PROCESS ================= -->
+  <section id="process">
+    <p class="kicker">Cómo funciona / How booking works</p>
+    <h2 class="display sm" data-split>Cuatro pasos, sin prisa.</h2>
+    <div class="steps">
+      <div class="step rv">
+        <span class="n">01</span>
+        <h3>Hola</h3><span class="en3">Say hello</span>
+        <p>Me escribes por el formulario o por WhatsApp. Te contesto en 24–48 horas con disponibilidad y precios completos, en español o inglés.</p>
+      </div>
+      <div class="step rv d1">
+        <span class="n">02</span>
+        <h3>La cita</h3><span class="en3">Plan it together</span>
+        <p>Elegimos fecha, hora dorada y locación. Te mando una guía de vestuario con paletas que funcionan y te ayudo a coordinar a la familia.</p>
+      </div>
+      <div class="step rv d2">
+        <span class="n">03</span>
+        <h3>La sesión</h3><span class="en3">The session</span>
+        <p>Nos vemos, caminamos, platicamos. Dirijo lo justo para que se vean bien y luego me quito del camino para que suceda lo demás.</p>
+      </div>
+      <div class="step rv d3">
+        <span class="n">04</span>
+        <h3>La entrega</h3><span class="en3">Your gallery</span>
+        <p>Vistas previas en una semana; la galería completa en dos o tres. Editada a mano, lista para imprimir, tuya para siempre.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TESTIMONIALS ================= -->
+  <section id="words">
+    <p class="kicker">Lo que dicen / In their words</p>
+    <h2 class="display sm" data-split>Palabras prestadas.</h2>
+    <!-- Sample testimonials - replace with real ones -->
+    <div class="quotes">
+      <blockquote class="rv">
+        <span class="qm" aria-hidden="true">&ldquo;</span>
+        <p>Mirel nos habló en español con mi mamá toda la sesión y eso lo cambió todo — salimos riéndonos, no posando. The photos look like our actual family.</p>
+        <footer>Yesenia R. — Sesión familiar, Crete</footer>
+      </blockquote>
+      <blockquote class="rv d1">
+        <span class="qm" aria-hidden="true">&ldquo;</span>
+        <p>She got the shot of my grandmother wiping her eyes during the vows, and I didn't even know it happened. That one is framed in our hallway now.</p>
+        <footer>Danielle &amp; Marcus T. — Boda, Lincoln</footer>
+      </blockquote>
+      <blockquote class="rv d2">
+        <span class="qm" aria-hidden="true">&ldquo;</span>
+        <p>Llegué a la sesión de maternidad con 33 semanas y cero energía. Me prestó el vestido, me dio agua, y me hizo sentir guapísima en veinte minutos.</p>
+        <footer>Ana Lucía M. — Maternidad, Wilber</footer>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section id="faq">
+    <p class="kicker">Preguntas / Good questions</p>
+    <h2 class="display sm" data-split>Antes de reservar.</h2>
+    <div class="faq" id="faqlist">
+      <div class="q">
+        <button type="button" aria-expanded="false">¿Hablas español? / Do you speak Spanish?<span class="ic" aria-hidden="true"></span></button>
+        <div class="a"><p>Sí — las sesiones, los correos y la galería pueden ser completamente en español. Sessions, emails and your final gallery can be delivered fully in Spanish, English, or both. Trae a quien necesites; nos entendemos.</p></div>
+      </div>
+      <div class="q">
+        <button type="button" aria-expanded="false">¿Cuánto tardan las fotos? / How long until I see them?<span class="ic" aria-hidden="true"></span></button>
+        <div class="a"><p>Recibes una vista previa de 5–8 imágenes dentro de la primera semana. La galería completa llega en 2–3 semanas para sesiones, y 4–6 semanas para bodas. Todo se edita a mano, una por una.</p></div>
+      </div>
+      <div class="q">
+        <button type="button" aria-expanded="false">¿Dónde trabajas? / Where do you travel?<span class="ic" aria-hidden="true"></span></button>
+        <div class="a"><p>Lincoln, Crete, Wilber, Seward, Beatrice y todo el sureste de Nebraska sin cargo extra. Fuera de un radio de 40 millas se agrega una cuota de viaje pequeña — y sí, viajo para bodas.</p></div>
+      </div>
+      <div class="q">
+        <button type="button" aria-expanded="false">¿Qué me pongo? / What should we wear?<span class="ic" aria-hidden="true"></span></button>
+        <div class="a"><p>Te mando una guía bilingüe con paletas que funcionan en cada locación — tonos crema, camel, oliva y azul profundo son mis favoritos. Para maternidad tengo vestidos de clóset en tallas XS a 3X sin costo adicional.</p></div>
+      </div>
+      <div class="q">
+        <button type="button" aria-expanded="false">¿Cómo aparto la fecha? / How do I hold a date?<span class="ic" aria-hidden="true"></span></button>
+        <div class="a"><p>Con un contrato firmado y un depósito de $100 (aplicado al total). El resto se paga el día de la sesión, y acepto planes de pago para bodas. Se aceptan planes de pago — solo pregunta.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section id="contacto">
+    <div class="cwrap">
+      <div>
+        <p class="kicker">Reservar / Booking</p>
+        <h2 class="display sm" data-split>Cuéntame tu historia.</h2>
+        <p class="en" style="display:block;margin:.7rem 0 2rem">Tell me about your people — I answer every message myself.</p>
+        <div class="contact-side">
+          <!-- TODO: replace placeholder contact details -->
+          <ul class="clist">
+            <li><a href="mailto:hello@halidestudio.com"><span class="k">Email</span><span class="v">hello@halidestudio.com</span></a></li>
+            <li><a href="tel:+14025550142"><span class="k">Teléfono / WhatsApp</span><span class="v">(402) 555-0142</span></a></li>
+            <li><a href="https://instagram.com/mirel_photoart" target="_blank" rel="noopener"><span class="k">Instagram</span><span class="v">@mirel_photoart</span></a></li>
+            <li><span><span class="k">Estudio</span><span class="v">Lincoln &amp; Crete, NE</span></span></li>
+          </ul>
+          <a class="wa" href="https://wa.me/14025550142" target="_blank" rel="noopener">WhatsApp — escríbeme <span class="arw">&#8594;</span></a>
+          <p class="tiny">Respuesta en 24–48 h · Se habla español</p>
+        </div>
+      </div>
+
+      <div>
+        <!-- Plug in a real endpoint here: replace the action attribute with your
+             Formspree endpoint (formspree.io/f/YOUR_ID) or add data-netlify="true"
+             for Netlify Forms, then remove the mailto: fallback below. -->
+        <form class="form" id="bookform" action="mailto:hello@halidestudio.com" method="post" enctype="text/plain" novalidate>
+          <div class="f">
+            <label for="n">Nombre / Name</label>
+            <input id="n" name="nombre" type="text" autocomplete="name" required>
+            <span class="err" aria-live="polite"></span>
+          </div>
+          <div class="f">
+            <label for="e">Email</label>
+            <input id="e" name="email" type="email" autocomplete="email" required>
+            <span class="err" aria-live="polite"></span>
+          </div>
+          <div class="f">
+            <label for="p">Teléfono / Phone</label>
+            <input id="p" name="telefono" type="tel" autocomplete="tel" required>
+            <span class="err" aria-live="polite"></span>
+          </div>
+          <div class="f">
+            <label for="t">Tipo de sesión / Session</label>
+            <select id="t" name="sesion" required>
+              <option value="">Elegir…</option>
+              <option>Boda / Wedding</option>
+              <option>Familiar / Family</option>
+              <option>Maternidad / Maternity</option>
+              <option>Retratos / Portraits</option>
+              <option>Smash Cake</option>
+              <option>Otra / Something else</option>
+            </select>
+            <span class="err" aria-live="polite"></span>
+          </div>
+          <div class="f">
+            <label for="d">Fecha deseada / Date</label>
+            <input id="d" name="fecha" type="date">
+            <span class="err" aria-live="polite"></span>
+          </div>
+          <div class="f">
+            <label for="loc">Ciudad / City</label>
+            <input id="loc" name="ciudad" type="text" placeholder="Lincoln, Crete…">
+            <span class="err" aria-live="polite"></span>
+          </div>
+          <div class="f full">
+            <label for="m">Cuéntame más / Your message</label>
+            <textarea id="m" name="mensaje" rows="4" required placeholder="¿Quiénes son? ¿Qué estamos celebrando?"></textarea>
+            <span class="err" aria-live="polite"></span>
+          </div>
+          <div class="sub">
+            <button class="btn" type="submit">Enviar mensaje <span class="arw">&#8594;</span></button>
+            <p class="note">Al enviar aceptas que te contacte sobre tu sesión. Nada de spam, lo prometo.</p>
+          </div>
+        </form>
+        <div id="done" role="status" aria-live="polite">
+          <p class="display sm" style="font-size:clamp(1.8rem,3vw,2.6rem)">¡Gracias!</p>
+          <p class="lede" style="max-width:40ch;margin:0 auto">Tu mensaje va en camino. Te contesto en 24–48 horas — revisa tu carpeta de spam por si acaso.<br><em>Your message is on its way.</em></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="fgrid">
+    <div class="fbrand">
+      <p class="fbig">Halide<br><span style="-webkit-text-stroke:1px rgba(25,21,18,.4);color:transparent">Studio</span></p>
+      <p class="lede" style="font-size:.86rem;max-width:32ch">Light, held still. Momentos que se quedan — fotografía cálida y editorial en el sureste de Nebraska.</p>
+      <p class="tiny" style="margin-top:1.4rem">halidestudio.com</p>
+    </div>
+    <div>
+      <h4>Galerías</h4>
+      <ul>
+        <li><a href="#bodas">Bodas / Weddings</a></li>
+        <li><a href="#familiar">Familiar / Family</a></li>
+        <li><a href="#maternidad">Maternidad / Maternity</a></li>
+        <li><a href="#retratos">Retratos / Portraits</a></li>
+        <li><a href="#smashcake">Smash Cake</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Estudio</h4>
+      <ul>
+        <li><a href="#about">La historia</a></li>
+        <li><a href="#invest">Inversión</a></li>
+        <li><a href="#process">Cómo funciona</a></li>
+        <li><a href="#faq">Preguntas</a></li>
+        <li><a href="https://instagram.com/mirel_photoart" target="_blank" rel="noopener">Instagram @mirel_photoart</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="fbot">
+    <span>&copy; <span id="yr">2026</span> Halide Studio — Lincoln &amp; Crete, Nebraska</span>
+    <span>Se habla español · (402) 555-0142 · halidestudio.com</span>
+    <span>Atelier edition — designed &amp; built with care</span>
+  </div>
+</footer>
+</div><!-- /#smooth -->
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Vista ampliada de la fotografía">
+  <button class="x" id="lbx" aria-label="Cerrar">&#10005;</button>
+  <div class="stage"><img id="lbimg" alt=""></div>
+  <p class="lbcap" id="lbcap"></p>
+  <div class="nav">
+    <button id="lbprev" aria-label="Anterior">&#8592;</button>
+    <button id="lbnext" aria-label="Siguiente">&#8594;</button>
+  </div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/perf-shim.js"></script>
+<script>
+/* ============================================================
+   ATELIER — interaction layer
+   ============================================================ */
+(function(){
+'use strict';
+
+var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var MOBQ    = window.matchMedia('(max-width: 780px)');
+var TOUCH   = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+var clamp = function(v,a,b){ return v<a?a:(v>b?b:v); };
+
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+/* ---------------- photo data (literal paths for the inliner) --------------- */
+var DATA = {
+  boda: [
+    {src:"assets/boda-1.jpg", w:854,  h:1280, alt:"Novia sonriendo con ramo, luz suave — boda en Lincoln"},
+    {src:"assets/boda-2.jpg", w:1280, h:1024, alt:"Pareja de novios en escalinata de arquitectura cívica"},
+    {src:"assets/boda-3.jpg", w:1024, h:1280, alt:"Detalle de manos y anillos durante la ceremonia"},
+    {src:"assets/boda-4.jpg", w:1280, h:1024, alt:"Novios caminando por un pasillo luminoso"},
+    {src:"assets/boda-5.jpg", w:1024, h:1280, alt:"Retrato de la novia junto a una ventana alta"},
+    {src:"assets/boda-6.jpg", w:1280, h:1024, alt:"Invitados celebrando después de la ceremonia"},
+    {src:"assets/boda-7.jpg", w:1024, h:1280, alt:"Novio ajustando su saco antes de la ceremonia"},
+    {src:"assets/boda-8.jpg", w:1280, h:1024, alt:"Primer baile de los novios al atardecer"},
+    {src:"assets/boda-9.jpg", w:1024, h:1280, alt:"Ramo de novia apoyado sobre mármol claro"}
+  ],
+  familiar: [
+    {src:"assets/familiar-1.jpg", w:1024, h:1280, alt:"Familia abrazada en un parque a la hora dorada"},
+    {src:"assets/familiar-2.jpg", w:1024, h:1280, alt:"Padres y niños riendo entre la hierba alta"},
+    {src:"assets/familiar-3.jpg", w:989,  h:1280, alt:"Hermanos jugando durante una sesión familiar"},
+    {src:"assets/familiar-4.jpg", w:989,  h:1280, alt:"Retrato familiar cálido al final de la tarde"},
+    {src:"assets/familiar-5.jpg", w:854,  h:1280, alt:"Madre cargando a su hija pequeña"},
+    {src:"assets/familiar-6.jpg", w:854,  h:1280, alt:"Familia caminando tomada de la mano"},
+    {src:"assets/familiar-7.jpg", w:853,  h:1280, alt:"Niño mirando a cámara durante la sesión"},
+    {src:"assets/familiar-8.jpg", w:1280, h:1024, alt:"Retrato familiar horizontal con luz de atardecer"}
+  ],
+  maternidad: [
+    {src:"assets/maternidad-1.jpg", w:1280, h:853,  alt:"Sesión de maternidad junto al agua a la hora dorada"},
+    {src:"assets/maternidad-2.jpg", w:853,  h:1280, alt:"Futura mamá con vestido largo al atardecer"},
+    {src:"assets/maternidad-3.jpg", w:1024, h:1280, alt:"Retrato de maternidad con las manos sobre la panza"},
+    {src:"assets/maternidad-4.jpg", w:1280, h:1024, alt:"Pareja esperando bebé junto al río"},
+    {src:"assets/maternidad-5.jpg", w:1280, h:1024, alt:"Vestido de maternidad ondeando con el viento"},
+    {src:"assets/maternidad-6.jpg", w:1024, h:1280, alt:"Perfil de futura mamá contra la última luz"},
+    {src:"assets/maternidad-7.jpg", w:1280, h:1024, alt:"Sesión de maternidad entre juncos y agua quieta"},
+    {src:"assets/maternidad-8.jpg", w:1024, h:1280, alt:"Retrato cálido de maternidad al aire libre"},
+    {src:"assets/maternidad-9.jpg", w:1024, h:1280, alt:"Futura mamá descalza sobre la orilla"}
+  ],
+  retratos: [
+    {src:"assets/retratos-1.jpg", w:854,  h:1280, alt:"Retrato de estudio sobre fondo azul marino"},
+    {src:"assets/retratos-2.jpg", w:1280, h:854,  alt:"Retrato horizontal con luz suave de estudio"},
+    {src:"assets/retratos-3.jpg", w:853,  h:1280, alt:"Retrato clásico sobre fondo café profundo"},
+    {src:"assets/retratos-4.jpg", w:854,  h:1280, alt:"Retrato de graduación con luz lateral"},
+    {src:"assets/retratos-5.jpg", w:1280, h:914,  alt:"Retrato editorial en tonos cálidos"},
+    {src:"assets/retratos-6.jpg", w:914,  h:1280, alt:"Retrato de estudio con mirada directa"},
+    {src:"assets/retratos-7.jpg", w:854,  h:1280, alt:"Retrato con vestuario oscuro y fondo texturizado"},
+    {src:"assets/retratos-8.jpg", w:1280, h:853,  alt:"Retrato horizontal sobre fondo neutro"},
+    {src:"assets/retratos-9.jpg", w:1280, h:854,  alt:"Retrato de perfil con luz de ventana"}
+  ],
+  smashcake: [
+    {src:"assets/smashcake-1.jpg", w:1280, h:1024, alt:"Bebé de un año con pastel sobre set en tonos blush"},
+    {src:"assets/smashcake-2.jpg", w:1280, h:854,  alt:"Set de smash cake con globos y telas suaves"},
+    {src:"assets/smashcake-3.jpg", w:1280, h:854,  alt:"Bebé descubriendo el betún del pastel"},
+    {src:"assets/smashcake-4.jpg", w:876,  h:1280, alt:"Retrato vertical de bebé en su primer cumpleaños"},
+    {src:"assets/smashcake-5.jpg", w:854,  h:1280, alt:"Bebé riendo cubierto de pastel"},
+    {src:"assets/smashcake-6.jpg", w:1280, h:854,  alt:"Detalle del pastel destrozado sobre el set"},
+    {src:"assets/smashcake-7.jpg", w:1024, h:1280, alt:"Bebé en la bañera después del smash cake"}
+  ]
+};
+var LABEL = { boda:'Bodas / Weddings', familiar:'Familiar / Family', maternidad:'Maternidad / Maternity', retratos:'Retratos / Portraits', smashcake:'Smash Cake' };
+
+/* ---------------- split headings into 3D letters --------------- */
+(function splitHeads(){
+  var els = document.querySelectorAll('[data-split]');
+  for (var i=0;i<els.length;i++){
+    var el = els[i], words = el.textContent.trim().split(/\s+/), html = '<span class="ln">', k = 0;
+    for (var w=0; w<words.length; w++){
+      html += '<span class="wd" style="display:inline-block;white-space:nowrap">';
+      var chars = words[w].split('');
+      for (var c=0;c<chars.length;c++){
+        html += '<span class="ch" style="--i:'+(k++)+'">'+chars[c]+'</span>';
+      }
+      html += '</span>';
+      if (w < words.length-1) html += '<span class="ch sp" style="--i:'+(k++)+'"> </span>';
+    }
+    html += '</span>';
+    el.innerHTML = html;
+    el.classList.add('split');
+  }
+})();
+
+/* ---------------- reveal on scroll --------------- */
+var io = new IntersectionObserver(function(es){
+  for (var i=0;i<es.length;i++){
+    if (es[i].isIntersecting){ es[i].target.classList.add('in'); io.unobserve(es[i].target); }
+  }
+},{ threshold:0.12, rootMargin:'0px 0px -8% 0px' });
+document.querySelectorAll('.rv,.split,.hairline').forEach(function(n){ io.observe(n); });
+
+/* ---------------- smooth (lerped) page scroll --------------- */
+var smooth = document.getElementById('smooth');
+var lerpOn = !REDUCED;
+var scrollTarget = 0, scrollNow = 0;
+function sizeBody(){
+  if (!lerpOn){ document.body.style.height=''; smooth.style.position=''; smooth.style.transform=''; return; }
+  smooth.style.position = 'fixed';
+  smooth.style.top = '0'; smooth.style.left = '0'; smooth.style.width = '100%';
+  document.body.style.height = smooth.offsetHeight + 'px';
+}
+if (lerpOn){
+  sizeBody();
+  window.addEventListener('resize', sizeBody);
+  if (window.ResizeObserver){ new ResizeObserver(sizeBody).observe(smooth); }
+  setTimeout(sizeBody, 400); setTimeout(sizeBody, 1600);
+}
+
+/* ---------------- header / floating CTA state --------------- */
+var bar = document.getElementById('bar'), floatCta = document.getElementById('float');
+function chrome(y){
+  bar.classList.toggle('solid', y > 40);
+  floatCta.classList.toggle('show', y > window.innerHeight * 0.75);
+}
+
+/* the floating CTA steps aside wherever a real booking CTA is already on screen */
+(function(){
+  var zones = [document.getElementById('invest'), document.getElementById('contacto')].filter(Boolean);
+  if (!zones.length || !window.IntersectionObserver) return;
+  var seen = [];
+  var zo = new IntersectionObserver(function(es){
+    for (var i=0;i<es.length;i++){ seen[zones.indexOf(es[i].target)] = es[i].isIntersecting; }
+    var any = false;
+    for (var j=0;j<seen.length;j++){ if (seen[j]) any = true; }
+    floatCta.classList.toggle('hide', any);
+  }, { threshold:0, rootMargin:'-28% 0px -28% 0px' });
+  zones.forEach(function(n){ zo.observe(n); });
+})();
+
+/* ---------------- mobile nav --------------- */
+var burger = document.getElementById('burger'), mob = document.getElementById('mob');
+function closeMob(){ mob.classList.remove('open'); burger.classList.remove('on'); burger.setAttribute('aria-expanded','false'); mob.setAttribute('aria-hidden','true'); document.body.classList.remove('locked'); }
+burger.addEventListener('click', function(){
+  var open = !mob.classList.contains('open');
+  mob.classList.toggle('open', open); burger.classList.toggle('on', open);
+  burger.setAttribute('aria-expanded', open?'true':'false');
+  mob.setAttribute('aria-hidden', open?'false':'true');
+  document.body.classList.toggle('locked', open);
+});
+mob.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', closeMob); });
+
+/* ---------------- in-page anchors --------------- */
+function goTo(y){
+  y = Math.max(0, Math.min(y, document.body.scrollHeight - window.innerHeight));
+  if (lerpOn){ window.scrollTo(0, y); } else { window.scrollTo({top:y, behavior:'smooth'}); }
+}
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click', function(e){
+    var id = a.getAttribute('href'); if (id.length < 2) return;
+    var t = document.querySelector(id); if (!t) return;
+    e.preventDefault(); closeMob();
+    var top = lerpOn ? (t.getBoundingClientRect().top + scrollNow) : (t.getBoundingClientRect().top + window.pageYOffset);
+    goTo(top - 66);
+  });
+});
+
+/* keyboard focus must still scroll the page — the smooth wrapper is fixed,
+   so the browser's native "scroll into view" cannot do it for us */
+if (lerpOn){
+  document.addEventListener('focusin', function(e){
+    var el = e.target;
+    if (!el || !el.getBoundingClientRect || !smooth.contains(el)) return;
+    var r = el.getBoundingClientRect();
+    if (r.top < 92 || r.bottom > window.innerHeight - 30){
+      goTo(r.top + scrollNow - window.innerHeight * 0.34);
+    }
+  });
+}
+
+/* ---------------- FAQ accordion --------------- */
+document.querySelectorAll('#faqlist .q').forEach(function(q){
+  var btn = q.querySelector('button'), a = q.querySelector('.a');
+  btn.addEventListener('click', function(){
+    var open = q.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open?'true':'false');
+    a.style.maxHeight = open ? (a.scrollHeight + 8) + 'px' : '0px';
+  });
+});
+
+/* ---------------- form --------------- */
+var form = document.getElementById('bookform'), done = document.getElementById('done');
+function setErr(field, msg){
+  var box = field.closest('.f'); box.classList.toggle('bad', !!msg);
+  box.querySelector('.err').textContent = msg || '';
+}
+function validate(){
+  var ok = true;
+  [['n','Escribe tu nombre'],['p','Necesito un teléfono'],['m','Cuéntame un poco más']].forEach(function(p){
+    var el = document.getElementById(p[0]);
+    if (!el.value.trim()){ setErr(el, p[1]); ok = false; } else setErr(el, '');
+  });
+  var e = document.getElementById('e');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.value.trim())){ setErr(e,'Revisa el correo'); ok = false; } else setErr(e,'');
+  var t = document.getElementById('t');
+  if (!t.value){ setErr(t,'Elige un tipo de sesión'); ok = false; } else setErr(t,'');
+  return ok;
+}
+form.addEventListener('submit', function(ev){
+  ev.preventDefault();
+  if (!validate()){ var bad = form.querySelector('.f.bad input,.f.bad select,.f.bad textarea'); if (bad) bad.focus(); return; }
+  form.style.display = 'none'; done.classList.add('show');
+});
+form.querySelectorAll('input,select,textarea').forEach(function(el){
+  el.addEventListener('input', function(){ if (el.closest('.f').classList.contains('bad')) validate(); });
+});
+
+/* ---------------- custom cursor --------------- */
+var cur = document.getElementById('cur'), cx=-100, cy=-100, tx=-100, ty=-100;
+if (!TOUCH && !REDUCED){
+  window.addEventListener('pointermove', function(e){
+    if (e.pointerType === 'touch') return;
+    tx = e.clientX; ty = e.clientY; cur.classList.add('on');
+  }, {passive:true});
+  document.addEventListener('pointerleave', function(){ cur.classList.remove('on'); });
+}
+
+/* ---------------- hero print tilt + parallax --------------- */
+var printEl = document.getElementById('print');
+var printWrap = document.getElementById('printwrap');
+var wm = document.getElementById('wm');
+var pframe = document.getElementById('pframe');
+var mx = 0, my = 0, mxs = 0, mys = 0;
+if (!TOUCH && !REDUCED){
+  window.addEventListener('pointermove', function(e){
+    mx = (e.clientX / window.innerWidth  - 0.5) * 2;
+    my = (e.clientY / window.innerHeight - 0.5) * 2;
+  }, {passive:true});
+}
+
+/* ---------------- packages: CSS-3D tilt cards --------------- */
+if (!TOUCH && !REDUCED){
+  document.querySelectorAll('[data-tilt]').forEach(function(card){
+    var sheen = card.querySelector('.sheen');
+    card.addEventListener('pointermove', function(e){
+      var r = card.getBoundingClientRect();
+      var px = (e.clientX - r.left)/r.width - 0.5, py = (e.clientY - r.top)/r.height - 0.5;
+      var lift = card.classList.contains('feat') ? 34 : 12;
+      card.style.transform = 'perspective(1100px) rotateY('+(px*9).toFixed(2)+'deg) rotateX('+(-py*9).toFixed(2)+'deg) translateZ('+lift+'px)';
+      if (sheen) sheen.style.transform = 'translate3d('+(px*46).toFixed(1)+'%,'+(py*30).toFixed(1)+'%,0)';
+    });
+    card.addEventListener('pointerleave', function(){
+      var lift = card.classList.contains('feat') ? 26 : 0;
+      card.style.transform = 'perspective(1100px) translateZ('+lift+'px)';
+      if (sheen) sheen.style.transform = '';
+    });
+    if (card.classList.contains('feat')) card.style.transform = 'perspective(1100px) translateZ(26px)';
+  });
+}
+
+/* ---------------- marquee skew by scroll direction --------------- */
+var marqs = [document.getElementById('marq1'), document.getElementById('marq2')];
+
+/* ---------------- lightbox --------------- */
+var lb = document.getElementById('lb'), lbimg = document.getElementById('lbimg'),
+    lbcap = document.getElementById('lbcap'), lbSet = [], lbIdx = 0, lbKey = '';
+function lbShow(i){
+  if (!lbSet.length) return;
+  lbIdx = (i + lbSet.length) % lbSet.length;
+  var p = lbSet[lbIdx];
+  lbimg.src = p.src; lbimg.alt = p.alt;
+  lbcap.textContent = (LABEL[lbKey]||'') + ' — ' + (lbIdx+1) + ' / ' + lbSet.length;
+}
+function lbOpen(key, i){
+  lbKey = key; lbSet = DATA[key] || []; lbShow(i);
+  lb.classList.add('open'); document.body.classList.add('locked');
+  document.getElementById('lbx').focus();
+}
+function lbClose(){ lb.classList.remove('open'); document.body.classList.remove('locked'); }
+document.getElementById('lbx').addEventListener('click', lbClose);
+document.getElementById('lbprev').addEventListener('click', function(){ lbShow(lbIdx-1); });
+document.getElementById('lbnext').addEventListener('click', function(){ lbShow(lbIdx+1); });
+lb.addEventListener('click', function(e){ if (e.target === lb) lbClose(); });
+window.addEventListener('keydown', function(e){
+  if (!lb.classList.contains('open')) return;
+  if (e.key === 'Escape') lbClose();
+  if (e.key === 'ArrowLeft') lbShow(lbIdx-1);
+  if (e.key === 'ArrowRight') lbShow(lbIdx+1);
+});
+
+/* ---------------- fallback filmstrips (mobile / no-webgl) --------------- */
+var filmsBuilt = false;
+function buildFilms(){
+  if (filmsBuilt) return; filmsBuilt = true;
+  document.querySelectorAll('.gal').forEach(function(sec){
+    var key = sec.getAttribute('data-gal'), host = sec.querySelector('[data-film]');
+    if (!host) return;
+    var list = DATA[key] || [], frag = document.createDocumentFragment();
+    list.forEach(function(p, i){
+      var fig = document.createElement('figure');
+      var im = document.createElement('img');
+      im.src = p.src; im.alt = p.alt; im.loading = 'lazy';
+      im.width = p.w; im.height = p.h;
+      var cap = document.createElement('figcaption');
+      cap.textContent = (i+1 < 10 ? '0' : '') + (i+1) + ' — ' + (LABEL[key]||'');
+      fig.appendChild(im); fig.appendChild(cap);
+      fig.addEventListener('click', function(){ lbOpen(key, i); });
+      frag.appendChild(fig);
+    });
+    host.appendChild(frag);
+  });
+}
+
+/* ============================================================
+   WEBGL — five infinite film strips, one shared renderer
+   ============================================================ */
+var GL = null;
+
+var VERT = [
+'uniform float uOff;','uniform float uVel;','uniform float uTime;','uniform float uR;','uniform float uScale;',
+'varying vec2 vUv;','varying float vX;',
+'void main(){',
+'  vUv = uv;',
+'  vec3 p = position * uScale;',
+'  float w = uv.x - 0.5;',
+'  float v = uVel;',
+'  float av = abs(v);',
+'  p.x += w * av * 1.15;',
+'  p.y += sin(w * 3.14159265) * v * 0.62;',
+'  p.y *= 1.0 - av * 0.09;',
+'  p.z += sin(w * 9.4247779 + uTime * 2.1) * av * 0.42;',
+'  float s = p.x + uOff;',
+'  float a = s / uR;',
+'  float wx = uR * sin(a);',
+'  p.z += uR * cos(a) - uR;',
+'  p.x = wx - uOff;',
+'  vX = wx;',
+'  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);',
+'}'].join('\n');
+
+var FRAG = [
+'uniform sampler2D uTex;','uniform float uVel;','uniform float uFocus;','uniform float uHalf;',
+'uniform vec2 uMat;','uniform float uHasTex;',
+'varying vec2 vUv;','varying float vX;',
+'void main(){',
+'  float fade = 1.0 - smoothstep(uHalf * 0.88, uHalf * 1.06, abs(vX));',
+'  vec2 uv = (vUv - uMat) / (1.0 - 2.0 * uMat);',
+'  vec3 paper = vec3(0.988, 0.980, 0.968);',
+'  if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0){',
+'    gl_FragColor = vec4(paper, fade);',
+'    return;',
+'  }',
+'  vec3 col;',
+'  if (uHasTex < 0.5){',
+'    col = mix(vec3(0.90,0.87,0.83), vec3(0.82,0.78,0.74), uv.y);',
+'  } else {',
+'    col = texture2D(uTex, uv).rgb;',
+'    if (abs(uVel) > 0.045){',
+'      float amt = uVel * 0.017;',
+'      col.r = texture2D(uTex, clamp(uv + vec2(amt, 0.0), 0.0, 1.0)).r;',
+'      col.b = texture2D(uTex, clamp(uv - vec2(amt, 0.0), 0.0, 1.0)).b;',
+'    }',
+'  }',
+'  float lum = dot(col, vec3(0.2989, 0.5870, 0.1140));',
+'  col = mix(vec3(lum), col, mix(0.74, 1.06, uFocus));',
+'  col = mix(col, col * vec3(1.035, 0.998, 0.955) + vec3(0.016, 0.010, 0.003), 0.8);',
+'  col *= mix(0.965, 1.0, uFocus);',
+'  float vig = smoothstep(0.98, 0.34, distance(uv, vec2(0.5)));',
+'  col *= mix(0.88, 1.0, vig);',
+'  float ring = smoothstep(0.0, 0.012, min(min(uv.x, 1.0-uv.x), min(uv.y, 1.0-uv.y)));',
+'  col = mix(paper * 0.90, col, ring);',
+'  gl_FragColor = vec4(col, fade);',
+'}'].join('\n');
+
+/* probe the GPU first: software rasterisers get a lighter build of the same effect */
+var LOWFI = false;
+(function probe(){
+  try {
+    var c = document.createElement('canvas');
+    var g = c.getContext('webgl') || c.getContext('experimental-webgl');
+    if (!g){ LOWFI = true; return; }
+    var d = g.getExtension('WEBGL_debug_renderer_info');
+    var rn = d ? String(g.getParameter(d.UNMASKED_RENDERER_WEBGL)) : '';
+    if (/swiftshader|llvmpipe|softwar|basic render|microsoft basic/i.test(rn)) LOWFI = true;
+    var lose = g.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+  } catch(e){ LOWFI = true; }
+  if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) LOWFI = true;
+})();
+
+function initGL(){
+  if (typeof THREE === 'undefined') throw new Error('three missing');
+  var canvas = document.getElementById('gl');
+  var renderer = new THREE.WebGLRenderer({ canvas:canvas, antialias:!LOWFI, alpha:true, powerPreference:'high-performance' });
+  renderer.setPixelRatio(LOWFI ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  renderer.setClearColor(0x000000, 0);
+  renderer.autoClear = false;
+
+  var loader = new THREE.TextureLoader();
+  var strips = [];
+  var CAMZ = 8, FOV = 38;
+  var VISH = 2 * Math.tan(FOV * Math.PI / 360) * CAMZ;   /* visible height at z=0 */
+
+  function makeTexture(item, mat){
+    var tex = loader.load(item.src, function(t){
+      /* downscale into a canvas to keep GPU memory sane across 42 photos */
+      try {
+        var img = t.image, MAX = 760;
+        var sc = Math.min(1, MAX / Math.max(img.width, img.height));
+        if (sc < 1){
+          var cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          t.image = cv;
+        }
+      } catch(e){}
+      t.needsUpdate = true;
+      mat.uniforms.uHasTex.value = 1;
+    }, undefined, function(){ /* ignore load failure — placeholder stays */ });
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    return tex;
+  }
+
+  document.querySelectorAll('.gal').forEach(function(sec, si){
+    var key = sec.getAttribute('data-gal');
+    var el  = sec.querySelector('[data-strip]');
+    var list = DATA[key] || [];
+    if (!el || !list.length) return;
+
+    var scene = new THREE.Scene();
+    var cam = new THREE.PerspectiveCamera(FOV, 1.6, 0.1, 60);
+    cam.position.z = CAMZ;
+
+    var PH = VISH * 0.795;
+    var GAP = 0.52;
+    var items = [], cursorX = 0;
+
+    list.forEach(function(p, i){
+      var ar = p.w / p.h;
+      var ph = (ar > 1) ? PH * 0.82 : PH;
+      var pw = ph * ar;
+      var geo = new THREE.PlaneGeometry(pw, ph, LOWFI ? 16 : 28, LOWFI ? 6 : 10);
+      var mat = new THREE.ShaderMaterial({
+        vertexShader: VERT, fragmentShader: FRAG, transparent: true,
+        uniforms: {
+          uTex:{value:null}, uOff:{value:0}, uVel:{value:0}, uTime:{value:0},
+          uR:{value:24.0}, uScale:{value:1}, uFocus:{value:1}, uHalf:{value:8},
+          uMat:{value:new THREE.Vector2(0.024 * (ph/pw), 0.024)}, uHasTex:{value:0}
+        }
+      });
+      mat.uniforms.uTex.value = makeTexture(p, mat);
+      var mesh = new THREE.Mesh(geo, mat);
+      mesh.position.y = (i % 2 === 0) ? PH * 0.026 : -PH * 0.026;
+      mesh.userData.index = i;
+      scene.add(mesh);
+      items.push({ mesh:mesh, mat:mat, w:pw, base:cursorX + pw/2 });
+      cursorX += pw + GAP;
+    });
+
+    var total = cursorX;
+    var S = {
+      el:el, sec:sec, key:key, scene:scene, cam:cam, items:items, total:total,
+      x: -total * 0.5 + (si * 2.3) % total,
+      vel:0, drift:(si % 2 === 0 ? -0.026 : 0.026), visible:false,
+      dragging:false, lastX:0, moved:0, halfW:8, raycaster:new THREE.Raycaster(),
+      pointer:new THREE.Vector2(), hint:el.querySelector('.strip-hint')
+    };
+    strips.push(S);
+
+    /* ---- pointer / touch drag ---- */
+    function px2world(dx){ return dx * (VISH * S.aspect || 1) / (el.clientWidth || 1); }
+    el.addEventListener('pointerdown', function(e){
+      S.dragging = true; S.lastX = e.clientX; S.moved = 0; el.classList.add('drag');
+      try { el.setPointerCapture(e.pointerId); } catch(err){}
+    });
+    el.addEventListener('pointermove', function(e){
+      var r = el.getBoundingClientRect();
+      S.pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      S.pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      S.hover = true;
+      if (!S.dragging) return;
+      var dx = e.clientX - S.lastX; S.lastX = e.clientX;
+      S.moved += Math.abs(dx);
+      var wdx = px2world(dx);
+      S.x += wdx; S.vel = wdx;
+    });
+    function endDrag(e){
+      if (!S.dragging) return;
+      S.dragging = false; el.classList.remove('drag');
+      if (S.moved < 6) pick(e);
+    }
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', function(){ S.dragging = false; el.classList.remove('drag'); });
+    el.addEventListener('pointerleave', function(){ S.dragging = false; S.hover = false; el.classList.remove('drag'); cur.classList.remove('big'); });
+    el.addEventListener('pointerenter', function(){ if (!TOUCH) cur.classList.add('big'); });
+
+    function pick(e){
+      if (!e) return;
+      var r = el.getBoundingClientRect();
+      S.pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      S.pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      S.raycaster.setFromCamera(S.pointer, S.cam);
+      var hits = S.raycaster.intersectObjects(S.scene.children, false);
+      if (hits.length) lbOpen(S.key, hits[0].object.userData.index);
+      else lbOpen(S.key, 0);
+    }
+
+    var so = new IntersectionObserver(function(es){ S.visible = es[0].isIntersecting; }, { rootMargin:'220px 0px' });
+    so.observe(el);
+  });
+
+  /* measure strip boxes ONCE per layout change so the render loop never
+     forces a synchronous layout of the (very tall) document */
+  var cw = 0, ch = 0;
+  function measure(){
+    if (cw !== window.innerWidth || ch !== window.innerHeight){
+      cw = window.innerWidth; ch = window.innerHeight;
+      renderer.setPixelRatio(LOWFI ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(cw, ch, false);
+    }
+    for (var i=0;i<strips.length;i++){
+      var S = strips[i], r = S.el.getBoundingClientRect();
+      S.docTop = r.top + scrollNow;
+      S.left = r.left; S.w = r.width; S.h = r.height;
+      S.aspect = r.height ? r.width / r.height : 1.6;
+    }
+  }
+  window.addEventListener('resize', measure);
+
+  return { renderer:renderer, strips:strips, VISH:VISH, resize:measure, measure:measure };
+}
+
+/* ---------------- mode switching --------------- */
+var glOn = false;
+function applyMode(){
+  var small = MOBQ.matches;
+  var want = !small && !REDUCED && !!GL;
+  if (want !== glOn){
+    glOn = want;
+    document.body.classList.toggle('nogl', !want);
+    if (!want) buildFilms();
+  }
+  if (!GL || REDUCED) buildFilms();
+}
+
+try {
+  GL = initGL();
+} catch (err) {
+  GL = null;
+  if (window.console) console.warn('WebGL unavailable — falling back to filmstrips.', err);
+}
+if (REDUCED || MOBQ.matches || !GL) { document.body.classList.add('nogl'); buildFilms(); glOn = false; }
+else { glOn = true; }
+if (MOBQ.addEventListener) MOBQ.addEventListener('change', applyMode);
+else if (MOBQ.addListener) MOBQ.addListener(applyMode);
+window.addEventListener('resize', applyMode);
+
+/* ============================================================
+   MAIN LOOP
+   ============================================================ */
+var lastY = 0, dirSkew = 0, t0 = performance.now(), tPrev = t0, reMeasure = 0, glDirty = false;
+function frame(now){
+  requestAnimationFrame(frame);
+  var time = (now - t0) / 1000;
+  var dt = Math.min((now - tPrev) / 1000, 0.12); tPrev = now;
+  var fr = dt * 60;                          /* frames-worth of time */
+  var ease = function(k){ return 1 - Math.pow(1 - k, fr); };
+
+  if (GL && (reMeasure -= dt) <= 0){ reMeasure = 1.0; GL.measure(); }
+
+  /* --- lerped page scroll --- */
+  var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+  if (lerpOn){
+    scrollTarget = y;
+    scrollNow += (scrollTarget - scrollNow) * ease(0.16);
+    if (Math.abs(scrollTarget - scrollNow) < 0.08) scrollNow = scrollTarget;
+    smooth.style.transform = 'translate3d(0,' + (-scrollNow).toFixed(2) + 'px,0)';
+  } else {
+    scrollNow = y;
+  }
+  var sv = scrollNow - lastY; lastY = scrollNow;
+  chrome(scrollNow);
+
+  /* --- marquee skew from scroll direction --- */
+  dirSkew += (clamp(sv * 0.09, -7, 7) - dirSkew) * ease(0.12);
+  for (var mi=0; mi<marqs.length; mi++){
+    if (marqs[mi]) marqs[mi].style.setProperty('--sk', dirSkew.toFixed(2) + 'deg');
+  }
+
+  /* --- custom cursor --- */
+  if (cur.classList.contains('on')){
+    cx += (tx - cx) * ease(0.22); cy += (ty - cy) * ease(0.22);
+    cur.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
+  }
+
+  /* --- hero print: damped tilt + scroll lift --- */
+  mxs += (mx - mxs) * ease(0.07); mys += (my - mys) * ease(0.07);
+  if (printEl){
+    var hp = clamp(scrollNow / Math.max(window.innerHeight, 1), 0, 1.4);
+    var rx = (-mys * 6) + hp * 9;
+    var ry = (mxs * 8) - hp * 4;
+    printEl.style.transform =
+      'perspective(1400px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) rotateZ(' + (hp*-2.6).toFixed(2) + 'deg) translate3d(' + (mxs*10).toFixed(1) + 'px,' + (-hp*72).toFixed(1) + 'px,0) scale(' + (1 + hp*0.05).toFixed(3) + ')';
+  }
+  if (wm){
+    var hp2 = clamp(scrollNow / Math.max(window.innerHeight, 1), 0, 1.4);
+    wm.style.transform = 'translate3d(' + (-mxs*14).toFixed(1) + 'px,' + (hp2*84).toFixed(1) + 'px,0)';
+    wm.style.opacity = (1 - hp2 * 0.55).toFixed(3);
+  }
+  if (pframe){
+    pframe.style.transform = 'rotateX(' + (-mys*3.2).toFixed(2) + 'deg) rotateY(' + (mxs*4.4).toFixed(2) + 'deg)';
+  }
+
+  /* --- WebGL strips --- */
+  if (glOn && GL){
+    var R = GL.renderer, H = window.innerHeight, drew = false, cleared = false;
+    for (var i=0; i<GL.strips.length; i++){
+      var S = GL.strips[i];
+      if (!S.visible || S.docTop === undefined) continue;
+      /* geometry derived from cached measurements — zero layout reads */
+      var top = S.docTop - scrollNow, bottom = top + S.h;
+      if (bottom < -40 || top > H + 40 || S.w < 4 || S.h < 4) continue;
+
+      if (!cleared){
+        R.setScissorTest(false); R.clear(true, true, true); R.setScissorTest(true);
+        cleared = true;
+      }
+
+      var aspect = S.aspect;
+      var halfW = GL.VISH * aspect * 0.5;
+      S.halfW = halfW;
+      S.cam.aspect = aspect; S.cam.updateProjectionMatrix();
+
+      /* physics */
+      if (!S.dragging){
+        S.vel += (S.drift - S.vel) * ease(0.05);
+        S.x += S.vel * fr;
+      }
+      var vs = clamp(S.vel * 1.0, -0.55, 0.55);
+
+      for (var k=0; k<S.items.length; k++){
+        var it = S.items[k];
+        var xx = (it.base + S.x) % S.total;
+        if (xx > S.total * 0.5) xx -= S.total;
+        if (xx < -S.total * 0.5) xx += S.total;
+        var lim = halfW + it.w * 0.75 + 0.6;
+        if (Math.abs(xx) > lim){ it.mesh.visible = false; continue; }
+        it.mesh.visible = true;
+        var f = 1 - clamp(Math.abs(xx) / (halfW * 1.30), 0, 1);
+        f = f * f * (3 - 2 * f);
+        it.mesh.position.x = xx;
+        it.mesh.position.z = -1.35 * (1 - f);
+        var u = it.mat.uniforms;
+        u.uOff.value = xx;
+        u.uScale.value = 0.90 + f * 0.15;
+        u.uFocus.value = f;
+        u.uHalf.value = halfW;
+        u.uVel.value = vs;
+        u.uTime.value = time;
+      }
+
+      var vx = S.left, vy = H - bottom;
+      R.setViewport(vx, vy, S.w, S.h);
+      R.setScissor(vx, vy, S.w, S.h);
+      R.render(S.scene, S.cam);
+      drew = true;
+    }
+    if (drew){ glDirty = true; }
+    else if (glDirty){ R.setScissorTest(false); R.clear(true, true, true); glDirty = false; }
+  }
+}
+requestAnimationFrame(frame);
+
+/* keep everything measured once fonts/images settle */
+window.addEventListener('load', function(){ if (lerpOn) sizeBody(); if (GL) GL.resize(); });
+
+})();
+</script>
+<a href="index.html" style="position:fixed;left:14px;top:auto;bottom:14px;z-index:99999;padding:.6rem 1rem;border-radius:999px;background:rgba(20,17,15,.82);color:#f6f2ec;font:600 11px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 22px -8px rgba(0,0,0,.6)">&larr; All five</a>
+</body>
+</html>

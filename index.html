@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halide Studio — five website concepts</title>
+<meta name="description" content="Five 3D website concepts for Halide Studio (halidestudio.com).">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1a1613;--paper:#f6f2ec;--rule:rgba(26,22,19,.14);--gold:#b08d57}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+header{padding:clamp(48px,8vw,110px) clamp(20px,6vw,80px) clamp(28px,4vw,56px);max-width:1500px;margin:0 auto}
+.kick{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin:0 0 1.6rem;
+  display:flex;align-items:center;gap:.9rem}
+.kick::before{content:"";width:44px;height:1px;background:var(--gold);display:block}
+h1{font:400 clamp(40px,7vw,84px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.02em;margin:0 0 .5rem}
+h1 em{font-style:italic;color:var(--gold)}
+.lede{max-width:62ch;font-size:clamp(16px,1.5vw,19px);color:#4a423b;margin:0 0 1.2rem}
+.note{max-width:62ch;font-size:14px;color:#6b6259;border-left:2px solid var(--rule);padding-left:1rem;margin:0}
+main{max-width:1500px;margin:0 auto;padding:0 clamp(20px,6vw,80px) clamp(60px,9vw,130px);
+  display:flex;flex-direction:column;gap:clamp(40px,5vw,72px)}
+.c{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(22px,3.4vw,54px);
+  align-items:center;padding-top:clamp(32px,4vw,56px);border-top:1px solid var(--rule)}
+.c:nth-child(even) .shot{order:2}
+.shot{position:relative;display:block;overflow:hidden;background:#e6dfd5;border:1px solid var(--rule);
+  box-shadow:0 24px 60px -28px rgba(26,22,19,.5);transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
+.shot img{display:block;width:100%;height:auto;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.shot:hover{transform:translateY(-6px);box-shadow:0 34px 76px -30px rgba(26,22,19,.58)}
+.shot:hover img{transform:scale(1.028)}
+.open{position:absolute;left:0;bottom:0;padding:.85rem 1.3rem;background:var(--ink);color:var(--paper);
+  font-size:11px;letter-spacing:.18em;text-transform:uppercase;transform:translateY(100%);transition:transform .4s}
+.shot:hover .open,.shot:focus-visible .open{transform:none}
+.num{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#8c8279;margin:0 0 .7rem}
+h2{font:400 clamp(30px,3.6vw,52px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.015em;margin:0 0 .45rem}
+.sub{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:0 0 1.1rem}
+.body{margin:0 0 1rem;color:#4a423b}
+.who{margin:0 0 1.2rem;font-size:15px;color:#4a423b}
+.who strong{font-weight:600;color:var(--ink)}
+.tech{list-style:none;margin:0 0 1.6rem;padding:0;border-top:1px solid var(--rule)}
+.tech li{font-size:13.5px;color:#6b6259;padding:.55rem 0 .55rem 1.15rem;border-bottom:1px solid var(--rule);position:relative}
+.tech li::before{content:"";position:absolute;left:0;top:1.05em;width:5px;height:5px;background:var(--gold);border-radius:50%}
+.btn{display:inline-block;padding:.95rem 1.7rem;background:var(--ink);color:var(--paper);text-decoration:none;
+  font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;transition:background .3s}
+.btn:hover{background:var(--gold)}
+a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+footer{border-top:1px solid var(--rule);padding:clamp(28px,4vw,48px) clamp(20px,6vw,80px);
+  max-width:1500px;margin:0 auto;font-size:13px;color:#6b6259;display:flex;flex-wrap:wrap;gap:1rem 2.5rem}
+@media(max-width:880px){
+  .c{grid-template-columns:1fr}
+  .c:nth-child(even) .shot{order:0}
+}
+</style></head>
+<body>
+<header>
+  <p class="kick">halidestudio.com · five concepts</p>
+  <h1>Halide Studio<br><em>five ways in.</em></h1>
+  <p class="lede">Five complete, working website concepts — same photographs, same five galleries
+  (Bodas, Familiar, Maternidad, Retratos, Smash Cake), same booking flow. Five entirely different
+  personalities. Click any one to open the full site and scroll it end to end.</p>
+  <p class="note">Each concept is a single self-contained file — every photograph and library is
+  embedded, so they work offline with nothing to install. Drag the galleries, click any photograph to
+  enlarge it, and try the booking form. Names, prices, phone number and email are placeholders.</p>
+  <p class="note" style="border-left-color:#b08d57"><strong>If you're reviewing these:</strong>
+  every concept is a full working site — scroll to the bottom, drag the galleries sideways, and
+  tap a photograph to open it large. All five use the same photos and the same five sections, so
+  the only thing that differs is the feel. The most useful feedback is simply which one you'd want
+  to be your website, and what you'd change about it. Prices, phone number, email and the reviews
+  are all placeholder text for now.</p>
+</header>
+<main>
+  <article class="c" style="--i:1">
+    <a class="shot" href="halide-1-atelier.html">
+      <img src="thumbs/atelier.jpg" alt="Screenshot of the Atelier concept" loading="lazy">
+      <span class="open">Open concept 1 &nbsp;&rarr;</span>
+    </a>
+    <div class="txt">
+      <p class="num">Concept 01</p>
+      <h2>Atelier</h2>
+      <p class="sub">Ivory editorial · infinite film strips</p>
+      <p class="body">A fine-art print studio: warm ivory paper, huge serif type, enormous negative space. Each gallery is a WebGL strip of photographs curving around a cylinder that stretches and ripples like film pulled through a gate when you flick it.</p>
+      <p class="who"><strong>Who it's for.</strong> Softest sell. Best for a photographer who wants to look expensive and calm — the photos do all the talking.</p>
+      <ul class="tech"><li>One shared WebGL canvas, five scissor viewports</li><li>Velocity-driven vertex displacement + RGB split</li><li>CSS-3D letter reveals, tilting print cards, paper grain</li></ul>
+      <a class="btn" href="halide-1-atelier.html">View the full site &rarr;</a>
+    </div>
+  </article>
+  <article class="c" style="--i:2">
+    <a class="shot" href="halide-2-nocturno.html">
+      <img src="thumbs/nocturno.jpg" alt="Screenshot of the Nocturno concept" loading="lazy">
+      <span class="open">Open concept 2 &nbsp;&rarr;</span>
+    </a>
+    <div class="txt">
+      <p class="num">Concept 02</p>
+      <h2>Nocturno</h2>
+      <p class="sub">Midnight navy & gold leaf · rotating carousels</p>
+      <p class="body">A jewellery box. Deep navy velvet lit from within, gold hairlines, oxblood film-burn at every section edge. Each gallery is a vertical cylinder of photographs you spin with inertia; the front frame catches a sweeping foil sheen.</p>
+      <p class="who"><strong>Who it's for.</strong> The luxury wedding play. This is the one that makes a $4,000 booking feel normal.</p>
+      <ul class="tech"><li>Cylindrical photo rings with snap-to-frame</li><li>Chromatic aberration scaled by spin speed, 7-tap depth blur</li><li>Additive gold dust motes, foil sheen sweep, 3D nav bar</li></ul>
+      <a class="btn" href="halide-2-nocturno.html">View the full site &rarr;</a>
+    </div>
+  </article>
+  <article class="c" style="--i:3">
+    <a class="shot" href="halide-3-galeria.html">
+      <img src="thumbs/galeria.jpg" alt="Screenshot of the Galería concept" loading="lazy">
+      <span class="open">Open concept 3 &nbsp;&rarr;</span>
+    </a>
+    <div class="txt">
+      <p class="num">Concept 03</p>
+      <h2>Galería</h2>
+      <p class="sub">A walkable 3D gallery · scroll to walk</p>
+      <p class="body">Not a page — an exhibition. One long corridor with plaster walls, a wooden floor and 53 framed prints hung under warm spotlights. Scrolling walks you down it; five rooms, each with its own wall colour, and a floor-plan minimap tracking where you are.</p>
+      <p class="who"><strong>Who it's for.</strong> The showstopper. Nobody in Nebraska has this. Highest wow factor, heaviest build.</p>
+      <ul class="tech"><li>Full 3D corridor, scroll-driven camera dolly, damped look-around</li><li>Per-vertex spotlight pools, procedural plaster & wood, warm fog</li><li>Raycast click-to-open on any artwork; DOM placards float above</li></ul>
+      <a class="btn" href="halide-3-galeria.html">View the full site &rarr;</a>
+    </div>
+  </article>
+  <article class="c" style="--i:4">
+    <a class="shot" href="halide-4-aurora.html">
+      <img src="thumbs/aurora.jpg" alt="Screenshot of the Aurora concept" loading="lazy">
+      <span class="open">Open concept 4 &nbsp;&rarr;</span>
+    </a>
+    <div class="txt">
+      <p class="num">Concept 04</p>
+      <h2>Aurora</h2>
+      <p class="sub">Liquid light & frosted glass · photo helix</p>
+      <p class="body">Soft, modern and dreamy. A flowing sunrise aurora runs full-screen behind frosted-glass panels, and each gallery is a slow-turning helix of photographs. Touching a photo sends a ripple through it like water.</p>
+      <p class="who"><strong>Who it's for.</strong> The most contemporary of the five. Reads young, warm and premium — strong on mobile.</p>
+      <ul class="tech"><li>Domain-warped fbm aurora shader driven by scroll and pointer</li><li>Vertical photo helix, front frame swings to face you</li><li>Liquid ripple displacement from the exact cursor position</li></ul>
+      <a class="btn" href="halide-4-aurora.html">View the full site &rarr;</a>
+    </div>
+  </article>
+  <article class="c" style="--i:5">
+    <a class="shot" href="halide-5-carrete.html">
+      <img src="thumbs/carrete.jpg" alt="Screenshot of the Carrete concept" loading="lazy">
+      <span class="open">Open concept 5 &nbsp;&rarr;</span>
+    </a>
+    <div class="txt">
+      <p class="num">Concept 05</p>
+      <h2>Carrete</h2>
+      <p class="sub">Cinematic reel · oxblood & bone</p>
+      <p class="body">A film title sequence. Charcoal and bone, timecodes and lens data everywhere, a sprocket-holed film rail down the edge. The hero burns between photographs on a noise field, and each gallery is a 3D cover-flow with reflections.</p>
+      <p class="who"><strong>Who it's for.</strong> The most editorial and the boldest. Great if she wants to feel like a storyteller, not a studio.</p>
+      <ul class="tech"><li>fbm film-burn displacement transition with ember edge</li><li>3D cover-flow with reflections, scanlines, projector flicker</li><li>CSS-3D ticket-stub pricing, letterbox bars, live timecode</li></ul>
+      <a class="btn" href="halide-5-carrete.html">View the full site &rarr;</a>
+    </div>
+  </article></main>
+<footer>
+  <span>Halide Studio — concept round one</span>
+  <span>Bodas · Familiar · Maternidad · Retratos · Smash Cake</span>
+  <span>Photographs &copy; the photographer</span>
+</footer>
+</body></html>

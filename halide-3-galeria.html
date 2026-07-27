@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Halide Studio — Momentos que se quedan</title>
+<meta name="description" content="Halide Studio — una galería que se camina. Fotografía de bodas, familia, maternidad, retrato y smash cake en Lincoln, Crete y el sureste de Nebraska. Sesiones bilingües, se habla español.">
+<meta name="theme-color" content="#241C16">
+<style>
+/* ============================================================
+   GALERÍA — Halide Studio
+   A walkable 3D exhibition. Scroll = walking the rooms.
+   ============================================================ */
+:root{
+  --sand:#E8E0D4;
+  --paper:#FAF7F2;
+  --walnut:#3A2C22;
+  --ink:#221E1A;
+  --brass:#B08D57;
+  --brass-lt:#D9BE93;
+  --dark:#241C16;
+  --serif: Georgia, 'Iowan Old Style', 'Times New Roman', Times, serif;
+  --sans: 'Helvetica Neue', Helvetica, Arial, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --pad: clamp(18px, 4vw, 60px);
+  --placard: rgba(250,247,242,.955);
+  --placard-dark: rgba(30,24,19,.90);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:#241C16;
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16.5px;
+  line-height:1.65;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%; height:auto; display:block}
+a{color:inherit}
+h1,h2,h3,h4{font-family:var(--serif); font-weight:400; margin:0; letter-spacing:-.012em}
+p{margin:0 0 1em}
+p:last-child{margin-bottom:0}
+:focus-visible{outline:2px solid var(--brass); outline-offset:3px; border-radius:2px}
+
+/* ---------- 3D canvas layer ---------- */
+#corridor{
+  position:fixed; inset:0; width:100%; height:100%;
+  display:block; z-index:0; background:#241C16;
+}
+.no-webgl #corridor{display:none}
+#vignette{
+  position:fixed; inset:0; z-index:1; pointer-events:none;
+  background:
+    radial-gradient(130% 95% at 50% 46%, rgba(0,0,0,0) 42%, rgba(20,14,9,.42) 78%, rgba(16,11,7,.72) 100%);
+}
+.no-webgl #vignette{display:none}
+#grain{
+  position:fixed; inset:0; z-index:2; pointer-events:none; opacity:.16;
+  mix-blend-mode:overlay; background-repeat:repeat; background-size:180px 180px;
+}
+@media (prefers-reduced-motion: reduce){ #grain{opacity:.09} }
+
+/* ---------- page shell ---------- */
+#page{position:relative; z-index:5}
+/* the scrolling DOM is a transparent overlay: only the placards themselves
+   catch the pointer, so clicks land on the artworks in the corridor behind */
+#page, #page section, #page .stage, #page .tiltwrap{pointer-events:none}
+.placard, header.top, footer, #minimap, #floatcta, #mobmenu, #lightbox, .skip{pointer-events:auto}
+.no-webgl #page{background:linear-gradient(#241C16 0 90px, #E8E0D4 340px, #EFE8DC 100%)}
+
+/* ---------- header ---------- */
+header.top{
+  position:fixed; top:0; left:0; right:0; z-index:60;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:14px; padding:14px var(--pad);
+  background:linear-gradient(rgba(28,21,16,.72), rgba(28,21,16,0));
+  backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+  transition:background .5s ease;
+}
+header.top.solid{
+  background:rgba(26,20,15,.9);
+  border-bottom:1px solid rgba(176,141,87,.28);
+}
+.brandmark{
+  display:flex; align-items:baseline; gap:10px; text-decoration:none; color:var(--paper);
+  perspective:600px;
+}
+.brandmark b{
+  font-family:var(--serif); font-weight:400; font-size:19px;
+  letter-spacing:.34em; text-transform:uppercase; display:block;
+  transform-style:preserve-3d; transition:transform .6s cubic-bezier(.2,.8,.2,1);
+}
+.brandmark:hover b{transform:rotateX(-14deg) translateZ(6px)}
+.brandmark i{
+  font-style:normal; font-size:9.5px; letter-spacing:.3em; text-transform:uppercase;
+  color:var(--brass-lt); opacity:.9;
+}
+nav.mainnav{display:flex; align-items:center; gap:clamp(10px,1.5vw,26px)}
+nav.mainnav a{
+  color:rgba(250,247,242,.82); text-decoration:none; font-size:11.5px;
+  letter-spacing:.18em; text-transform:uppercase; padding:6px 2px; position:relative;
+}
+nav.mainnav a::after{
+  content:''; position:absolute; left:0; right:100%; bottom:0; height:1px;
+  background:var(--brass); transition:right .4s cubic-bezier(.2,.8,.2,1);
+}
+nav.mainnav a:hover::after, nav.mainnav a[aria-current="true"]::after{right:0}
+.navbtn{
+  border:1px solid rgba(176,141,87,.6); color:var(--brass-lt) !important;
+  padding:9px 16px !important; border-radius:100px; letter-spacing:.16em;
+}
+.navbtn::after{display:none}
+.navbtn:hover{background:rgba(176,141,87,.16)}
+.burger{
+  display:none; background:none; border:1px solid rgba(176,141,87,.5); border-radius:4px;
+  width:44px; height:38px; cursor:pointer; padding:0; align-items:center; justify-content:center;
+}
+.burger span{display:block; width:20px; height:1.5px; background:var(--brass-lt); position:relative}
+.burger span::before,.burger span::after{
+  content:''; position:absolute; left:0; width:20px; height:1.5px; background:var(--brass-lt);
+}
+.burger span::before{top:-6px} .burger span::after{top:6px}
+#mobmenu{
+  position:fixed; inset:0; z-index:70; background:rgba(24,18,14,.985);
+  display:none; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  padding:80px 24px;
+}
+#mobmenu.open{display:flex}
+#mobmenu a{
+  color:var(--paper); text-decoration:none; font-family:var(--serif); font-size:25px;
+  letter-spacing:.06em; padding:8px 0; text-align:center;
+}
+#mobmenu a small{display:block; font-family:var(--sans); font-size:10px; letter-spacing:.24em;
+  text-transform:uppercase; color:var(--brass); margin-top:-2px}
+#mobclose{
+  position:absolute; top:18px; right:18px; background:none; border:1px solid rgba(176,141,87,.5);
+  color:var(--brass-lt); width:44px; height:44px; border-radius:50%; font-size:20px; cursor:pointer;
+}
+@media (max-width:980px){
+  nav.mainnav{display:none}
+  .burger{display:flex}
+}
+
+/* ---------- placards (the DOM layer) ---------- */
+.stage{position:relative; padding:0 var(--pad)}
+.placard{
+  position:relative;
+  background:var(--placard);
+  color:var(--ink);
+  border:1px solid rgba(176,141,87,.42);
+  box-shadow:
+    0 2px 0 rgba(255,255,255,.5) inset,
+    0 34px 70px -26px rgba(15,10,6,.78),
+    0 4px 18px -8px rgba(15,10,6,.5);
+  padding:clamp(24px,3.4vw,50px);
+  max-width:620px;
+  transform-style:preserve-3d;
+  will-change:transform;
+}
+.placard::before{
+  content:''; position:absolute; inset:7px; border:1px solid rgba(176,141,87,.30);
+  pointer-events:none;
+}
+.placard.dark{
+  background:var(--placard-dark); color:#F3EDE4; border-color:rgba(176,141,87,.5);
+}
+.placard.dark::before{border-color:rgba(176,141,87,.34)}
+.placard.wide{max-width:1080px}
+.placard.mid{max-width:820px}
+.tiltwrap{perspective:1500px}
+
+.kicker{
+  font-size:10.5px; letter-spacing:.32em; text-transform:uppercase;
+  color:var(--brass); margin:0 0 14px; display:flex; align-items:center; gap:10px;
+}
+.kicker::after{content:''; flex:1; height:1px; background:linear-gradient(90deg,rgba(176,141,87,.55),transparent)}
+.placard.dark .kicker{color:var(--brass-lt)}
+h2.roomtitle{font-size:clamp(32px,5vw,58px); line-height:1.02; margin:0 0 2px}
+h2.roomtitle em{
+  display:block; font-style:normal; font-family:var(--sans); font-size:clamp(10px,1.2vw,12px);
+  letter-spacing:.34em; text-transform:uppercase; color:#8A7B69; margin-top:12px;
+}
+.placard.dark h2.roomtitle em{color:var(--brass-lt); opacity:.85}
+.lede{font-size:clamp(14.5px,1.3vw,17px); color:#4A4038; max-width:56ch}
+.placard.dark .lede{color:#D9CFC2}
+.rule{height:1px; background:linear-gradient(90deg,rgba(176,141,87,.7),rgba(176,141,87,.06)); margin:20px 0}
+
+/* buttons */
+.btn{
+  display:inline-flex; align-items:center; gap:10px; text-decoration:none; cursor:pointer;
+  font-family:var(--sans); font-size:11px; letter-spacing:.2em; text-transform:uppercase;
+  padding:13px 24px; border-radius:100px; border:1px solid var(--walnut);
+  background:var(--walnut); color:var(--paper);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1), background .3s, box-shadow .35s;
+  transform-style:preserve-3d;
+}
+.btn:hover{transform:translateY(-3px) rotateX(-8deg); box-shadow:0 14px 26px -12px rgba(20,13,8,.75)}
+.btn.ghost{background:transparent; color:var(--walnut); border-color:rgba(58,44,34,.42)}
+.btn.ghost:hover{background:rgba(58,44,34,.07)}
+.btn.brass{background:var(--brass); border-color:var(--brass); color:#241C16}
+.placard.dark .btn.ghost{color:#F0E9DE; border-color:rgba(217,190,147,.5)}
+.btn .arw{font-size:14px; line-height:1; transform:translateY(-1px)}
+.btnrow{display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:24px}
+
+/* ---------- hero ---------- */
+#inicio{min-height:100vh; display:flex; align-items:center; padding-top:104px; padding-bottom:60px}
+.titlewall{max-width:880px; position:relative; padding:clamp(26px,3.6vw,54px) clamp(24px,3.6vw,58px)}
+.titlewall h1{
+  font-size:clamp(44px,10.4vw,132px); line-height:.92; letter-spacing:.03em;
+  margin:0; display:flex; flex-wrap:wrap; gap:0 .04em; perspective:900px;
+}
+.titlewall h1 span{
+  display:inline-block; transform-style:preserve-3d;
+  animation:letterIn .9s cubic-bezier(.19,1,.22,1) both;
+}
+@keyframes letterIn{
+  from{opacity:0; transform:translateY(.34em) rotateX(-62deg)}
+  to{opacity:1; transform:none}
+}
+@media (prefers-reduced-motion: reduce){ .titlewall h1 span{animation:none} }
+.titlewall .sub{
+  font-family:var(--serif); font-size:clamp(18px,2.2vw,28px); font-style:italic;
+  color:#4C4136; margin:18px 0 0;
+}
+.titlewall .meta{margin-top:6px; font-size:10.5px; letter-spacing:.28em; text-transform:uppercase; color:#8A7B69}
+.heroflex{display:flex; gap:clamp(18px,3vw,42px); align-items:flex-end}
+.herophoto{
+  flex:0 0 auto; width:clamp(104px,13vw,172px); margin:0;
+  border:8px solid #F6F1E8; box-shadow:0 20px 40px -18px rgba(15,10,6,.85), 0 0 0 1px rgba(58,44,34,.45);
+  transform:rotate(-1.6deg);
+}
+@media (max-width:720px){ .heroflex{flex-direction:column-reverse; align-items:flex-start} .herophoto{width:118px} }
+.scrollcue{
+  margin-top:30px; display:inline-flex; align-items:center; gap:12px;
+  font-size:10px; letter-spacing:.28em; text-transform:uppercase; color:#7C6D5C;
+}
+.scrollcue i{width:36px; height:1px; background:rgba(124,109,92,.5); position:relative; display:block; overflow:hidden}
+.scrollcue i::after{content:''; position:absolute; inset:0; background:var(--brass); animation:cue 2.4s ease-in-out infinite}
+@keyframes cue{0%{transform:translateX(-100%)}55%{transform:translateX(100%)}100%{transform:translateX(100%)}}
+
+/* ---------- sections ---------- */
+section{position:relative}
+.room{min-height:200vh; padding:10vh 0 12vh}
+.room .stage{position:sticky; top:13vh}
+@media (max-width:780px){
+  .room{min-height:186vh}
+  /* leave the top of the phone screen for the corridor itself */
+  .room .stage{top:39vh}
+  .room .placard{padding:20px 18px 54px}
+  h2.roomtitle{font-size:clamp(28px,8vw,40px)}
+  .room .lede{font-size:14px; line-height:1.55}
+  .roomstats{gap:16px; margin-top:12px}
+  .roomstats b{font-size:19px}
+}
+.block{padding:11vh 0 11vh}
+
+/* about */
+.aboutgrid{display:grid; grid-template-columns:1.18fr .82fr; gap:clamp(20px,3vw,44px); align-items:center}
+@media (max-width:820px){ .aboutgrid{grid-template-columns:1fr} }
+.portraitframe{
+  margin:0; border:10px solid #F6F1E8;
+  box-shadow:0 26px 50px -22px rgba(15,10,6,.8), 0 0 0 1px rgba(58,44,34,.45);
+  transform:rotate(1.2deg);
+}
+.badges{display:flex; flex-wrap:wrap; gap:8px; margin-top:20px}
+.badge{
+  font-size:9.5px; letter-spacing:.2em; text-transform:uppercase; color:#5C4F41;
+  border:1px solid rgba(176,141,87,.5); border-radius:100px; padding:7px 13px; background:rgba(176,141,87,.08);
+}
+.badge.on{background:var(--brass); color:#241C16; border-color:var(--brass)}
+
+/* gallery placard extras */
+.roomstats{display:flex; gap:26px; flex-wrap:wrap; margin-top:18px}
+.roomstats div{font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:#8A7B69}
+.roomstats b{display:block; font-family:var(--serif); font-size:23px; letter-spacing:0; color:var(--ink); text-transform:none}
+.placard.dark .roomstats b{color:#F3EDE4}
+.hint{
+  margin-top:18px; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:#9A8B78;
+  display:flex; align-items:center; gap:9px;
+}
+.hint::before{content:''; width:7px; height:7px; border-radius:50%; background:var(--brass); box-shadow:0 0 0 4px rgba(176,141,87,.2)}
+.no-webgl .hint{display:none}
+.gridtoggle{
+  background:none; border:1px dashed rgba(176,141,87,.6); color:#6B5C4B;
+  font-size:10px; letter-spacing:.2em; text-transform:uppercase; padding:12px 16px; cursor:pointer;
+  border-radius:100px;
+}
+.placard.dark .gridtoggle{color:#D9CFC2}
+.gridtoggle:hover{background:rgba(176,141,87,.12)}
+.fallback-grid{display:none; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:10px; margin-top:24px}
+.fallback-grid.show{display:grid}
+.no-webgl .fallback-grid{display:grid}
+.no-webgl .gridtoggle{display:none}
+/* WebGL-free fallback: a straightforward stacked page of framed prints */
+.no-webgl .placard{max-width:1180px; margin:0 auto}
+.no-webgl .room{min-height:0; padding:7vh 0}
+.no-webgl .room .stage{position:static}
+.no-webgl .fallback-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.no-webgl .fallback-grid img{height:270px}
+.fallback-grid figure{
+  margin:0; position:relative; background:#EDE5D8; overflow:hidden; cursor:zoom-in;
+  border:6px solid #F6F1E8; box-shadow:0 10px 22px -12px rgba(15,10,6,.6);
+}
+.fallback-grid img{width:100%; height:190px; object-fit:cover; transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.fallback-grid figure:hover img{transform:scale(1.05)}
+
+/* packages */
+.tiers{display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(14px,1.6vw,22px); margin-top:28px}
+@media (max-width:900px){ .tiers{grid-template-columns:1fr} }
+.tier{
+  position:relative; background:#FBF8F3; border:1px solid rgba(58,44,34,.16); padding:26px 22px 24px;
+  transform-style:preserve-3d; transition:transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s;
+  box-shadow:0 10px 26px -18px rgba(15,10,6,.5);
+}
+.tier:hover{transform:translateZ(30px) rotateX(4deg); box-shadow:0 26px 50px -22px rgba(15,10,6,.6)}
+.tier.feature{background:#241C16; color:#F5EFE6; border-color:rgba(176,141,87,.55)}
+.tier h3{font-size:25px; margin:0 0 4px}
+.tier .price{font-family:var(--serif); font-size:32px; color:var(--brass); margin:8px 0 12px}
+.tier.feature .price{color:var(--brass-lt)}
+.tier ul{list-style:none; margin:0 0 20px; padding:0; font-size:14px; color:#584B3E}
+.tier.feature ul{color:#CFC4B4}
+.tier li{padding:7px 0 7px 20px; position:relative; border-bottom:1px solid rgba(58,44,34,.08)}
+.tier.feature li{border-color:rgba(255,255,255,.09)}
+.tier li::before{content:'—'; position:absolute; left:0; color:var(--brass)}
+.tier .tag{
+  position:absolute; top:-11px; right:16px; background:var(--brass); color:#241C16;
+  font-size:9px; letter-spacing:.2em; text-transform:uppercase; padding:5px 11px; border-radius:100px;
+}
+.tier .btn{width:100%; justify-content:center}
+.tier.feature .btn{background:var(--brass); border-color:var(--brass); color:#241C16}
+
+/* process */
+.steps{display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(14px,1.8vw,26px); margin-top:30px; perspective:1200px}
+@media (max-width:900px){ .steps{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:520px){ .steps{grid-template-columns:1fr} }
+.step{position:relative; padding-top:24px; border-top:1px solid rgba(176,141,87,.45); transition:transform .5s}
+.step:hover{transform:translateZ(22px)}
+.step b{
+  position:absolute; top:-13px; left:0; background:#FAF7F2; padding-right:12px;
+  font-family:var(--serif); font-size:25px; color:var(--brass);
+}
+.step h4{font-size:18px; margin:0 0 8px}
+.step p{font-size:14px; color:#5A4E41}
+
+/* testimonials */
+.quotes{display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(14px,1.8vw,24px); margin-top:26px; perspective:1200px}
+@media (max-width:900px){ .quotes{grid-template-columns:1fr} }
+.quote{
+  background:#FBF8F3; border:1px solid rgba(58,44,34,.14); padding:24px 22px;
+  transform-style:preserve-3d; transition:transform .55s cubic-bezier(.2,.8,.2,1);
+}
+.quote:hover{transform:rotateY(-5deg) translateZ(20px)}
+.quote p{font-family:var(--serif); font-size:17px; font-style:italic; line-height:1.55; color:#3B322A}
+.quote cite{display:block; font-style:normal; margin-top:14px; font-size:10px; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--brass)}
+
+/* faq */
+.faq{margin-top:24px; border-top:1px solid rgba(58,44,34,.16)}
+.faq details{border-bottom:1px solid rgba(58,44,34,.16)}
+.faq summary{
+  cursor:pointer; list-style:none; padding:18px 40px 18px 0; position:relative;
+  font-family:var(--serif); font-size:clamp(16.5px,1.7vw,20px);
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{
+  content:'+'; position:absolute; right:6px; top:50%; transform:translateY(-50%);
+  color:var(--brass); font-size:22px; font-family:var(--sans); transition:transform .35s;
+}
+.faq details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+.faq .ans{padding:0 40px 20px 0; color:#5A4E41; font-size:14.5px}
+
+/* contact */
+.contactgrid{display:grid; grid-template-columns:1.12fr .88fr; gap:clamp(22px,3vw,46px)}
+@media (max-width:860px){ .contactgrid{grid-template-columns:1fr} }
+form .frow{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+@media (max-width:600px){ form .frow{grid-template-columns:1fr} }
+.field{margin-bottom:13px}
+.field label{display:block; font-size:9.5px; letter-spacing:.22em; text-transform:uppercase; color:#8A7B69; margin-bottom:6px}
+.field input,.field select,.field textarea{
+  width:100%; font-family:var(--sans); font-size:15px; color:var(--ink);
+  background:rgba(255,255,255,.72); border:1px solid rgba(58,44,34,.22); border-radius:2px;
+  padding:12px 13px; transition:border-color .3s, background .3s;
+}
+.field textarea{min-height:104px; resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brass); background:#fff; outline:none}
+.field.err input,.field.err select,.field.err textarea{border-color:#A4462F; background:#FCF1EE}
+.field .msg{display:none; font-size:11.5px; color:#A4462F; margin-top:5px}
+.field.err .msg{display:block}
+.formnote{font-size:12px; color:#8A7B69; margin-top:14px}
+#formok{display:none; border:1px solid var(--brass); background:rgba(176,141,87,.12); padding:26px; text-align:center}
+#formok.show{display:block; animation:pop .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pop{from{opacity:0; transform:scale(.96) translateY(10px)}to{opacity:1; transform:none}}
+#formok h3{font-size:25px; margin-bottom:8px}
+.contactlinks{display:flex; flex-direction:column; gap:10px}
+.clink{
+  display:flex; align-items:center; gap:13px; text-decoration:none; padding:12px 15px;
+  border:1px solid rgba(58,44,34,.16); background:rgba(255,255,255,.6); transition:transform .35s, border-color .3s;
+}
+.clink:hover{transform:translateX(5px); border-color:var(--brass)}
+.clink .ic{
+  width:34px; height:34px; flex:0 0 34px; border-radius:50%; background:var(--walnut); color:var(--paper);
+  display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; letter-spacing:.04em;
+}
+.clink.wa .ic{background:#1FA855}
+.clink b{display:block; font-family:var(--serif); font-size:16px; font-weight:400}
+.clink small{display:block; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:#8A7B69}
+
+/* footer */
+footer{
+  position:relative; z-index:5; background:#1C1610; color:#CFC4B4;
+  padding:clamp(46px,6vw,84px) var(--pad) 28px; border-top:1px solid rgba(176,141,87,.3);
+}
+.footgrid{display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:34px; max-width:1180px; margin:0 auto}
+@media (max-width:820px){ .footgrid{grid-template-columns:1fr} }
+footer h4{font-size:10.5px; letter-spacing:.28em; text-transform:uppercase; color:var(--brass); font-family:var(--sans); margin-bottom:12px}
+footer .wm{font-family:var(--serif); font-size:29px; letter-spacing:.3em; text-transform:uppercase; color:var(--paper); margin-bottom:10px}
+footer a{color:#CFC4B4; text-decoration:none; display:block; padding:4px 0; font-size:14px}
+footer a:hover{color:var(--brass-lt)}
+.footbase{
+  max-width:1180px; margin:44px auto 0; padding-top:20px; border-top:1px solid rgba(255,255,255,.09);
+  display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between;
+  font-size:11px; letter-spacing:.1em; color:#8D8071;
+}
+
+/* ---------- room label overlay ---------- */
+#roomlabel{
+  position:fixed; z-index:3; left:0; right:0; top:50%; transform:translateY(-50%);
+  text-align:center; pointer-events:none; opacity:0; transition:opacity .8s ease;
+}
+#roomlabel.show{opacity:1}
+#roomlabel b{
+  display:block; font-family:var(--serif); font-weight:400;
+  font-size:clamp(54px,13vw,168px); line-height:.9; color:rgba(250,247,242,.14);
+  letter-spacing:.06em; text-transform:uppercase;
+}
+#roomlabel span{
+  display:block; font-size:10.5px; letter-spacing:.5em; text-transform:uppercase;
+  color:rgba(217,190,147,.55); margin-top:10px;
+}
+.no-webgl #roomlabel{display:none}
+
+/* ---------- minimap ---------- */
+#minimap{
+  position:fixed; left:18px; bottom:18px; z-index:55;
+  background:rgba(26,20,15,.84); border:1px solid rgba(176,141,87,.35);
+  padding:11px 12px 8px; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  border-radius:3px; opacity:0; transition:opacity .6s;
+}
+#minimap.on{opacity:1}
+#minimap .mtitle{font-size:8px; letter-spacing:.28em; text-transform:uppercase; color:var(--brass); margin-bottom:7px}
+#minimap svg{display:block}
+#minimap .rm{cursor:pointer}
+#minimap .rm rect{fill:rgba(233,224,212,.14); stroke:rgba(176,141,87,.5); stroke-width:1}
+#minimap .rm:hover rect{fill:rgba(233,224,212,.32)}
+#minimap .rm.active rect{fill:#B08D57}
+#minimap .rm text{fill:rgba(233,224,212,.68); font-size:7.5px; letter-spacing:.1em; font-family:var(--sans)}
+#minimap .rm.active text{fill:#241C16; font-weight:700}
+#minimap .rm.active text.cap{fill:var(--brass-lt); font-weight:700}
+@media (max-width:780px){ #minimap{left:8px; bottom:auto; top:58px; transform:scale(.84); transform-origin:left top} }
+.no-webgl #minimap{display:none}
+
+/* ---------- floating CTA ---------- */
+#floatcta{
+  position:fixed; right:20px; bottom:20px; z-index:56;
+  display:inline-flex; align-items:center; gap:10px; text-decoration:none;
+  background:var(--brass); color:#241C16; padding:14px 22px; border-radius:100px;
+  font-size:10.5px; letter-spacing:.2em; text-transform:uppercase; font-weight:700;
+  box-shadow:0 16px 34px -14px rgba(0,0,0,.8);
+  opacity:0; transform:translateY(16px); pointer-events:none;
+  transition:opacity .5s, transform .5s cubic-bezier(.2,.8,.2,1), background .3s;
+}
+#floatcta.on{opacity:1; transform:none; pointer-events:auto}
+#floatcta:hover{background:var(--brass-lt)}
+@media (max-width:780px){ #floatcta{right:12px; bottom:12px; padding:12px 16px; font-size:9.5px} }
+
+/* ---------- lightbox ---------- */
+#lightbox{
+  position:fixed; inset:0; z-index:90; background:rgba(18,13,9,.96);
+  display:none; align-items:center; justify-content:center; padding:clamp(14px,4vw,54px);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+}
+#lightbox.open{display:flex}
+.lbinner{
+  display:flex; gap:clamp(16px,3vw,42px); align-items:center; max-width:1220px; width:100%;
+  animation:lbIn .5s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes lbIn{from{opacity:0; transform:translateY(18px) scale(.985)}to{opacity:1; transform:none}}
+@media (max-width:860px){ .lbinner{flex-direction:column; gap:14px; overflow:auto; max-height:100%} }
+.lbframe{
+  flex:0 1 auto; min-width:0; margin:0 auto; border:clamp(8px,1vw,15px) solid #F6F1E8;
+  box-shadow:0 40px 80px -30px #000; background:#F6F1E8; display:block; max-width:100%;
+}
+.lbframe img{display:block; max-height:74vh; max-width:100%; width:auto; height:auto}
+@media (max-width:860px){ .lbframe img{max-height:52vh} }
+.lbmeta{flex:0 0 clamp(210px,23vw,290px); color:#EFE8DD}
+.lbmeta .kicker{color:var(--brass-lt)}
+.lbmeta h3{font-size:clamp(25px,3vw,36px); margin-bottom:10px}
+.lbmeta p{font-size:14px; color:#BFB3A3}
+#lbclose{
+  position:absolute; top:16px; right:16px; width:46px; height:46px; border-radius:50%;
+  background:rgba(250,247,242,.1); border:1px solid rgba(217,190,147,.45); color:#EFE8DD;
+  font-size:20px; cursor:pointer;
+}
+#lbclose:hover{background:rgba(250,247,242,.2)}
+.lbnav{display:flex; gap:10px; margin-top:18px}
+.lbnav button{
+  background:rgba(250,247,242,.08); border:1px solid rgba(217,190,147,.4); color:#EFE8DD;
+  width:44px; height:44px; border-radius:50%; cursor:pointer; font-size:16px;
+}
+.lbnav button:hover{background:rgba(250,247,242,.18)}
+
+/* ---------- custom cursor ---------- */
+#cursor{
+  position:fixed; top:0; left:0; z-index:95; pointer-events:none; width:28px; height:28px;
+  margin:-14px 0 0 -14px; border:1px solid rgba(217,190,147,.8); border-radius:50%;
+  transition:width .3s, height .3s, margin .3s, background .3s; display:none;
+}
+#cursor.big{width:64px; height:64px; margin:-32px 0 0 -32px; background:rgba(217,190,147,.14)}
+@media (hover:hover) and (pointer:fine){ #cursor{display:block} }
+@media (prefers-reduced-motion: reduce){ #cursor{display:none !important} }
+
+#prog{position:fixed; top:0; left:0; height:2px; width:0; background:linear-gradient(90deg,var(--brass),var(--brass-lt)); z-index:80}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+.skip{position:absolute; left:-9999px; top:0; z-index:100; background:var(--brass); color:#241C16; padding:12px 18px}
+.skip:focus{left:12px; top:12px}
+</style>
+</head>
+<body>
+<a class="skip" href="#sobre">Saltar al contenido</a>
+
+<canvas id="corridor" aria-hidden="true"></canvas>
+<div id="vignette" aria-hidden="true"></div>
+<div id="grain" aria-hidden="true"></div>
+<div id="prog" aria-hidden="true"></div>
+<div id="cursor" aria-hidden="true"></div>
+<div id="roomlabel" aria-hidden="true"><b></b><span></span></div>
+
+<header class="top" id="topbar">
+  <a class="brandmark" href="#inicio" aria-label="Halide Studio, inicio"><b>Halide</b><i>Studio</i></a>
+  <nav class="mainnav" aria-label="Principal">
+    <a href="#sobre">Sobre mí</a>
+    <a href="#bodas">Bodas</a>
+    <a href="#familiar">Familiar</a>
+    <a href="#maternidad">Maternidad</a>
+    <a href="#retratos">Retratos</a>
+    <a href="#smashcake">Smash Cake</a>
+    <a href="#inversion">Inversión</a>
+    <a href="#faq">FAQ</a>
+    <a class="navbtn" href="#contacto">Reservar</a>
+  </nav>
+  <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobmenu"><span></span></button>
+</header>
+
+<div id="mobmenu" role="dialog" aria-modal="true" aria-label="Menú">
+  <button id="mobclose" aria-label="Cerrar menú">&times;</button>
+  <a href="#sobre">Sobre mí<small>About</small></a>
+  <a href="#bodas">Bodas<small>Weddings</small></a>
+  <a href="#familiar">Familiar<small>Family</small></a>
+  <a href="#maternidad">Maternidad<small>Maternity</small></a>
+  <a href="#retratos">Retratos<small>Portraits</small></a>
+  <a href="#smashcake">Smash Cake<small>First birthday</small></a>
+  <a href="#inversion">Inversión<small>Packages</small></a>
+  <a href="#contacto">Reservar<small>Book a session</small></a>
+</div>
+
+<div id="page">
+
+  <!-- ===== HERO / TITLE WALL ===== -->
+  <section id="inicio" class="stage" aria-labelledby="h1">
+    <div class="tiltwrap" style="width:100%">
+      <div class="placard titlewall tilt" data-tilt="5">
+        <p class="kicker">Exposición permanente · Lincoln, Nebraska</p>
+        <div class="heroflex">
+          <div>
+            <h1 id="h1" data-split="HALIDE"></h1>
+            <p class="sub">Momentos que se quedan.</p>
+            <p class="meta">Halide Studio — light, held still</p>
+          </div>
+          <figure class="herophoto">
+            <img src="assets/hero-1.jpg" width="1024" height="1280" alt="Retrato en blanco y negro de una mujer sosteniendo una flor magenta, obra que abre la exposición de Halide Studio">
+          </figure>
+        </div>
+        <div class="rule"></div>
+        <p class="lede">Esto no es una página: es una galería que se camina. Baja por el pasillo y recorre cinco salas —bodas, familia, maternidad, retrato y smash cake— con la obra colgada en la pared, iluminada, como debe verse una fotografía.</p>
+        <div class="btnrow">
+          <a class="btn" href="#contacto">Reservar sesión <span class="arw">&rarr;</span></a>
+          <a class="btn ghost" href="#bodas">Entrar a la galería</a>
+        </div>
+        <p class="scrollcue"><i></i> Desliza para caminar · scroll to walk</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ABOUT ===== -->
+  <section id="sobre" class="block stage" aria-labelledby="h-sobre">
+    <div class="tiltwrap">
+      <div class="placard mid tilt" data-tilt="4">
+        <p class="kicker">Vestíbulo · The curator</p>
+        <div class="aboutgrid">
+          <div>
+            <h2 class="roomtitle" id="h-sobre">Hola, soy Mirel<em>Photographer &amp; owner</em></h2>
+            <div class="rule"></div>
+            <p class="lede">Trabajo con luz cálida, gente real y muy poca prisa. Mis sesiones se sienten como una tarde con amigos: hablamos, caminamos, nos reímos — y en medio de eso aparecen las fotos que van a colgar en su pasillo durante veinte años.</p>
+            <p class="lede">Un <em>haluro de plata</em> es el cristal del negativo que atrapa la luz y la sostiene. De ahí el nombre: Halide Studio. Lo demás es poner atención en el momento correcto.</p>
+            <div class="badges">
+              <span class="badge on">Se habla español</span>
+              <span class="badge">Sesiones bilingües</span>
+              <span class="badge">Posado seguro para recién nacidos</span>
+              <span class="badge">Totalmente asegurada</span>
+              <span class="badge">Negocio familiar</span>
+            </div>
+            <p class="lede" style="margin-top:20px; font-size:13px; color:#8A7B69">Lincoln · Crete · Southeast Nebraska — and wherever the story takes us.</p>
+          </div>
+          <figure class="portraitframe">
+            <img src="assets/retratos-1.jpg" width="854" height="1280" loading="lazy" alt="Retrato de estudio con luz cálida sobre fondo profundo, realizado por Halide Studio">
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ROOM 1 · BODAS ===== -->
+  <section id="bodas" class="room" aria-labelledby="h-bodas">
+    <div class="stage">
+      <div class="tiltwrap">
+        <div class="placard tilt" data-tilt="6">
+          <p class="kicker">Sala 01 · Room one</p>
+          <h2 class="roomtitle" id="h-bodas">Bodas<em>Weddings</em></h2>
+          <div class="rule"></div>
+          <p class="lede">El día entero, contado en luz: el nervio de la mañana, la puerta que se abre, la abuela que llora sin querer, el último baile con los zapatos ya en la mano. Cobertura tranquila, sin coreografía, con segundo fotógrafo cuando la historia lo pide.</p>
+          <div class="roomstats">
+            <div><b>9</b>obras en sala</div>
+            <div><b>8 h</b>cobertura base</div>
+            <div><b>500+</b>imágenes editadas</div>
+          </div>
+          <p class="hint">Haz clic en cualquier obra de la pared para verla completa</p>
+          <div class="btnrow">
+            <a class="btn" href="#contacto">Consultar fecha <span class="arw">&rarr;</span></a>
+            <button class="gridtoggle" type="button" data-grid="g-bodas">Ver las 9 fotos en lista</button>
+          </div>
+          <div class="fallback-grid" id="g-bodas">
+            <figure><img src="assets/boda-1.jpg" loading="lazy" alt="Novia junto a una ventana con luz suave el día de la boda"></figure>
+            <figure><img src="assets/boda-2.jpg" loading="lazy" alt="Pareja de novios en una escalinata de arquitectura civil"></figure>
+            <figure><img src="assets/boda-3.jpg" loading="lazy" alt="Detalle del vestido de novia y el ramo"></figure>
+            <figure><img src="assets/boda-4.jpg" loading="lazy" alt="Ceremonia de boda vista desde el fondo del salón"></figure>
+            <figure><img src="assets/boda-5.jpg" loading="lazy" alt="Retrato de los novios abrazados tras la ceremonia"></figure>
+            <figure><img src="assets/boda-6.jpg" loading="lazy" alt="Invitados celebrando durante la recepción"></figure>
+            <figure><img src="assets/boda-7.jpg" loading="lazy" alt="Primer baile de los novios"></figure>
+            <figure><img src="assets/boda-8.jpg" loading="lazy" alt="Brindis y risas en la mesa principal"></figure>
+            <figure><img src="assets/boda-9.jpg" loading="lazy" alt="Retrato de la novia al final del día con luz cálida"></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ROOM 2 · FAMILIAR ===== -->
+  <section id="familiar" class="room" aria-labelledby="h-familiar">
+    <div class="stage">
+      <div class="tiltwrap">
+        <div class="placard tilt" data-tilt="6">
+          <p class="kicker">Sala 02 · Room two</p>
+          <h2 class="roomtitle" id="h-familiar">Familiar<em>Family</em></h2>
+          <div class="rule"></div>
+          <p class="lede">Nadie tiene que portarse bien. Dejamos que los niños corran, que el papá haga el chiste malo, que el bebé se distraiga con una hoja — y ahí, entre el desorden, aparece exactamente la familia que son este año. Parque, casa, campo o estudio.</p>
+          <div class="roomstats">
+            <div><b>8</b>obras en sala</div>
+            <div><b>45–90</b>minutos</div>
+            <div><b>1–2</b>locaciones</div>
+          </div>
+          <p class="hint">Haz clic en cualquier obra de la pared para verla completa</p>
+          <div class="btnrow">
+            <a class="btn" href="#contacto">Reservar familiar <span class="arw">&rarr;</span></a>
+            <button class="gridtoggle" type="button" data-grid="g-familiar">Ver las 8 fotos en lista</button>
+          </div>
+          <div class="fallback-grid" id="g-familiar">
+            <figure><img src="assets/familiar-1.jpg" loading="lazy" alt="Familia caminando junta en exteriores al atardecer"></figure>
+            <figure><img src="assets/familiar-2.jpg" loading="lazy" alt="Madre e hija riendo durante una sesión familiar"></figure>
+            <figure><img src="assets/familiar-3.jpg" loading="lazy" alt="Retrato familiar en tonos cálidos"></figure>
+            <figure><img src="assets/familiar-4.jpg" loading="lazy" alt="Padres cargando a su hijo pequeño"></figure>
+            <figure><img src="assets/familiar-5.jpg" loading="lazy" alt="Hermanos jugando durante la sesión"></figure>
+            <figure><img src="assets/familiar-6.jpg" loading="lazy" alt="Familia posando en un campo abierto"></figure>
+            <figure><img src="assets/familiar-7.jpg" loading="lazy" alt="Detalle de manos entrelazadas de la familia"></figure>
+            <figure><img src="assets/familiar-8.jpg" loading="lazy" alt="Retrato familiar horizontal con luz de tarde"></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ROOM 3 · MATERNIDAD ===== -->
+  <section id="maternidad" class="room" aria-labelledby="h-maternidad">
+    <div class="stage">
+      <div class="tiltwrap">
+        <div class="placard tilt" data-tilt="6">
+          <p class="kicker">Sala 03 · Room three</p>
+          <h2 class="roomtitle" id="h-maternidad">Maternidad<em>Maternity</em></h2>
+          <div class="rule"></div>
+          <p class="lede">La hora dorada junto al agua, un vestido que se mueve con el viento y una mujer que está a punto de conocer a alguien. Fotografiamos la espera con calma y sin poses imposibles: telas, luz baja y mucho silencio. También hacemos recién nacido en casa.</p>
+          <div class="roomstats">
+            <div><b>9</b>obras en sala</div>
+            <div><b>28–34</b>semanas ideal</div>
+            <div><b>2</b>looks incluidos</div>
+          </div>
+          <p class="hint">Haz clic en cualquier obra de la pared para verla completa</p>
+          <div class="btnrow">
+            <a class="btn" href="#contacto">Reservar maternidad <span class="arw">&rarr;</span></a>
+            <button class="gridtoggle" type="button" data-grid="g-maternidad">Ver las 9 fotos en lista</button>
+          </div>
+          <div class="fallback-grid" id="g-maternidad">
+            <figure><img src="assets/maternidad-1.jpg" loading="lazy" alt="Sesión de maternidad junto al agua a la hora dorada"></figure>
+            <figure><img src="assets/maternidad-2.jpg" loading="lazy" alt="Retrato vertical de embarazada con vestido largo"></figure>
+            <figure><img src="assets/maternidad-3.jpg" loading="lazy" alt="Madre acariciando su vientre a contraluz"></figure>
+            <figure><img src="assets/maternidad-4.jpg" loading="lazy" alt="Pareja esperando a su bebé en exteriores"></figure>
+            <figure><img src="assets/maternidad-5.jpg" loading="lazy" alt="Sesión de maternidad al atardecer con tela al viento"></figure>
+            <figure><img src="assets/maternidad-6.jpg" loading="lazy" alt="Retrato íntimo de maternidad con luz suave"></figure>
+            <figure><img src="assets/maternidad-7.jpg" loading="lazy" alt="Embarazada caminando junto al lago"></figure>
+            <figure><img src="assets/maternidad-8.jpg" loading="lazy" alt="Detalle de manos sobre el vientre"></figure>
+            <figure><img src="assets/maternidad-9.jpg" loading="lazy" alt="Retrato de maternidad en tonos dorados"></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ROOM 4 · RETRATOS (the dark room) ===== -->
+  <section id="retratos" class="room" aria-labelledby="h-retratos">
+    <div class="stage">
+      <div class="tiltwrap">
+        <div class="placard dark tilt" data-tilt="6">
+          <p class="kicker">Sala 04 · The dark room</p>
+          <h2 class="roomtitle" id="h-retratos">Retratos<em>Portraits</em></h2>
+          <div class="rule"></div>
+          <p class="lede">Fondo azul profundo o marrón cálido, una sola luz y la persona. Para graduación, para el perfil profesional, para el disco que nadie va a grabar pero igual merece portada. Salimos con una imagen que se parece a ti en tu mejor día normal.</p>
+          <div class="roomstats">
+            <div><b>9</b>obras en sala</div>
+            <div><b>45 min</b>en estudio</div>
+            <div><b>20</b>imágenes editadas</div>
+          </div>
+          <p class="hint">Haz clic en cualquier obra de la pared para verla completa</p>
+          <div class="btnrow">
+            <a class="btn brass" href="#contacto">Reservar retrato <span class="arw">&rarr;</span></a>
+            <button class="gridtoggle" type="button" data-grid="g-retratos">Ver las 9 fotos en lista</button>
+          </div>
+          <div class="fallback-grid" id="g-retratos">
+            <figure><img src="assets/retratos-1.jpg" loading="lazy" alt="Retrato de estudio con luz lateral cálida"></figure>
+            <figure><img src="assets/retratos-2.jpg" loading="lazy" alt="Retrato horizontal sobre fondo azul profundo"></figure>
+            <figure><img src="assets/retratos-3.jpg" loading="lazy" alt="Retrato vertical con fondo marrón rico"></figure>
+            <figure><img src="assets/retratos-4.jpg" loading="lazy" alt="Retrato de graduación en estudio"></figure>
+            <figure><img src="assets/retratos-5.jpg" loading="lazy" alt="Retrato ambiental horizontal"></figure>
+            <figure><img src="assets/retratos-6.jpg" loading="lazy" alt="Retrato con luz suave de ventana"></figure>
+            <figure><img src="assets/retratos-7.jpg" loading="lazy" alt="Retrato profesional sobre fondo oscuro"></figure>
+            <figure><img src="assets/retratos-8.jpg" loading="lazy" alt="Retrato horizontal con mirada directa a cámara"></figure>
+            <figure><img src="assets/retratos-9.jpg" loading="lazy" alt="Retrato editorial en tonos cálidos"></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ROOM 5 · SMASH CAKE ===== -->
+  <section id="smashcake" class="room" aria-labelledby="h-smash">
+    <div class="stage">
+      <div class="tiltwrap">
+        <div class="placard tilt" data-tilt="6">
+          <p class="kicker">Sala 05 · Room five</p>
+          <h2 class="roomtitle" id="h-smash">Smash Cake<em>First birthday</em></h2>
+          <div class="rule"></div>
+          <p class="lede">Un año, un pastel y cero reglas. Montamos el set en tonos suaves, ponemos el pastel enfrente y dejamos que pase lo que tenga que pasar — desde la cara de duda inicial hasta el desastre glorioso. Nosotros limpiamos, ustedes se ríen.</p>
+          <div class="roomstats">
+            <div><b>7</b>obras en sala</div>
+            <div><b>Set</b>incluido</div>
+            <div><b>Nosotros</b>limpiamos</div>
+          </div>
+          <p class="hint">Haz clic en cualquier obra de la pared para verla completa</p>
+          <div class="btnrow">
+            <a class="btn" href="#contacto">Reservar smash cake <span class="arw">&rarr;</span></a>
+            <button class="gridtoggle" type="button" data-grid="g-smash">Ver las 7 fotos en lista</button>
+          </div>
+          <div class="fallback-grid" id="g-smash">
+            <figure><img src="assets/smashcake-1.jpg" loading="lazy" alt="Bebé de un año frente a su pastel de cumpleaños"></figure>
+            <figure><img src="assets/smashcake-2.jpg" loading="lazy" alt="Set de smash cake en tonos suaves"></figure>
+            <figure><img src="assets/smashcake-3.jpg" loading="lazy" alt="Bebé probando el betún del pastel"></figure>
+            <figure><img src="assets/smashcake-4.jpg" loading="lazy" alt="Retrato vertical de bebé con corona de cumpleaños"></figure>
+            <figure><img src="assets/smashcake-5.jpg" loading="lazy" alt="Bebé riendo cubierto de pastel"></figure>
+            <figure><img src="assets/smashcake-6.jpg" loading="lazy" alt="Set completo de primera fiesta de cumpleaños"></figure>
+            <figure><img src="assets/smashcake-7.jpg" loading="lazy" alt="Retrato final del bebé después del smash cake"></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PACKAGES ===== -->
+  <section id="inversion" class="block stage" aria-labelledby="h-inv">
+    <div class="tiltwrap">
+      <div class="placard wide tilt" data-tilt="3">
+        <p class="kicker">Inversión · Investment</p>
+        <h2 class="roomtitle" id="h-inv">Tres formas de empezar<em>Packages</em></h2>
+        <div class="rule"></div>
+        <p class="lede">Precios claros, sin sorpresas. Todo incluye galería digital privada, descarga en alta resolución y una llamada previa para planear ropa y locación.</p>
+        <div class="tiers">
+          <article class="tier">
+            <h3>La Sesión</h3>
+            <p class="price">$295</p>
+            <ul>
+              <li>45 minutos</li>
+              <li>1 locación</li>
+              <li>20 imágenes editadas</li>
+              <li>Galería en línea</li>
+            </ul>
+            <a class="btn ghost" href="#contacto">Elegir</a>
+          </article>
+          <article class="tier feature">
+            <span class="tag">Más reservado</span>
+            <h3>La Historia</h3>
+            <p class="price">$495</p>
+            <ul>
+              <li>90 minutos</li>
+              <li>2 looks</li>
+              <li>60 imágenes editadas</li>
+              <li>Crédito para impresiones</li>
+            </ul>
+            <a class="btn" href="#contacto">Elegir</a>
+          </article>
+          <article class="tier">
+            <h3>Boda / Wedding</h3>
+            <p class="price">desde $1,850</p>
+            <ul>
+              <li>8 horas de cobertura</li>
+              <li>Segundo fotógrafo</li>
+              <li>500+ imágenes editadas</li>
+              <li>Galería en línea</li>
+            </ul>
+            <a class="btn ghost" href="#contacto">Consultar</a>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PROCESS ===== -->
+  <section id="proceso" class="block stage" aria-labelledby="h-proc">
+    <div class="tiltwrap">
+      <div class="placard wide tilt" data-tilt="3">
+        <p class="kicker">Cómo funciona · How booking works</p>
+        <h2 class="roomtitle" id="h-proc">Cuatro pasos, sin misterio<em>The process</em></h2>
+        <div class="rule"></div>
+        <div class="steps">
+          <div class="step"><b>01</b><h4>Escríbeme</h4><p>Cuéntame qué quieres fotografiar y para cuándo. Respondo en 24–48 horas, en español o en inglés.</p></div>
+          <div class="step"><b>02</b><h4>Planeamos</h4><p>Llamada corta: locación, hora de la luz, ropa, quién viene. Te mando una guía con ideas.</p></div>
+          <div class="step"><b>03</b><h4>La sesión</h4><p>Nos vemos, platicamos y disparo. Poca dirección, mucha paciencia — sobre todo con los niños.</p></div>
+          <div class="step"><b>04</b><h4>Tu galería</h4><p>Selección y edición a mano. Galería privada en 2–3 semanas (bodas, 6–8) lista para descargar e imprimir.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TESTIMONIALS ===== -->
+  <section id="testimonios" class="block stage" aria-labelledby="h-test">
+    <div class="tiltwrap">
+      <div class="placard wide tilt" data-tilt="3">
+        <p class="kicker">Libro de visitas · Guest book</p>
+        <h2 class="roomtitle" id="h-test">Lo que dicen<em>Testimonials</em></h2>
+        <div class="rule"></div>
+        <!-- Sample testimonials - replace with real ones -->
+        <div class="quotes">
+          <article class="quote">
+            <p>“Mi hijo de tres años no se quedó quieto ni un segundo y aun así las fotos salieron perfectas. Todavía no sé cómo lo hizo.”</p>
+            <cite>Yesenia R. · Sesión familiar</cite>
+          </article>
+          <article class="quote">
+            <p>“She kept the whole day calm — my grandma cried when she saw the gallery, and honestly so did I.”</p>
+            <cite>Dana K. · Boda en Lincoln</cite>
+          </article>
+          <article class="quote">
+            <p>“Llegué nerviosa a mi sesión de maternidad y me fui sintiéndome guapísima. Todo en español, súper fácil.”</p>
+            <cite>Marisol T. · Maternidad</cite>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section id="faq" class="block stage" aria-labelledby="h-faq">
+    <div class="tiltwrap">
+      <div class="placard mid tilt" data-tilt="4">
+        <p class="kicker">Preguntas · Good to know</p>
+        <h2 class="roomtitle" id="h-faq">Preguntas frecuentes<em>FAQ</em></h2>
+        <div class="faq">
+          <details open>
+            <summary>¿Hablas español?</summary>
+            <div class="ans">Sí — todas las sesiones se pueden hacer completamente en español, incluyendo la planeación, el contrato y la entrega de la galería. Yes, sessions are fully bilingual.</div>
+          </details>
+          <details>
+            <summary>¿Con cuánta anticipación debo reservar?</summary>
+            <div class="ans">Para sesiones normales, de 2 a 4 semanas suele ser suficiente. Para bodas, entre 6 y 12 meses; las fechas de otoño se llenan primero.</div>
+          </details>
+          <details>
+            <summary>¿Qué pasa si llueve o alguien se enferma?</summary>
+            <div class="ans">Reprogramamos sin costo. Prefiero mil veces mover la fecha que hacer una sesión con un niño con fiebre o bajo una tormenta.</div>
+          </details>
+          <details>
+            <summary>¿Cuándo recibo mis fotos?</summary>
+            <div class="ans">Galería privada en 2–3 semanas para sesiones y 6–8 semanas para bodas. Siempre mando un adelanto de 5 a 10 imágenes en los primeros días.</div>
+          </details>
+          <details>
+            <summary>¿Viajas fuera de Lincoln?</summary>
+            <div class="ans">Sí. Crete, Seward, Beatrice, Omaha y todo el sureste de Nebraska sin cargo extra dentro de 40 millas. Más lejos, se cotiza el viaje.</div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT ===== -->
+  <section id="contacto" class="block stage" aria-labelledby="h-cont">
+    <div class="tiltwrap">
+      <div class="placard wide tilt" data-tilt="3">
+        <p class="kicker">Reservar · Book a session</p>
+        <h2 class="roomtitle" id="h-cont">Vamos a agendar<em>Get in touch</em></h2>
+        <div class="rule"></div>
+        <div class="contactgrid">
+          <div>
+            <!-- Plug in a real backend here: replace the action with your Formspree endpoint
+                 (action="[formspree endpoint]/f/xxxxxxx" method="POST")
+                 or add data-netlify="true" netlify-honeypot="bot-field" for Netlify Forms. -->
+            <form id="bookform" action="mailto:hello@halidestudio.com" method="post" enctype="text/plain" novalidate>
+              <div class="frow">
+                <div class="field"><label for="f-name">Nombre / Name</label>
+                  <input id="f-name" name="nombre" type="text" autocomplete="name" required>
+                  <span class="msg">Escribe tu nombre.</span></div>
+                <div class="field"><label for="f-email">Email</label>
+                  <input id="f-email" name="email" type="email" autocomplete="email" required>
+                  <span class="msg">Revisa el correo electrónico.</span></div>
+              </div>
+              <div class="frow">
+                <div class="field"><label for="f-phone">Teléfono / Phone</label>
+                  <input id="f-phone" name="telefono" type="tel" autocomplete="tel">
+                  <span class="msg">Número no válido.</span></div>
+                <div class="field"><label for="f-type">Tipo de sesión</label>
+                  <select id="f-type" name="tipo" required>
+                    <option value="">Elige una opción…</option>
+                    <option>Bodas / Wedding</option>
+                    <option>Familiar / Family</option>
+                    <option>Maternidad / Maternity</option>
+                    <option>Retratos / Portraits</option>
+                    <option>Smash Cake</option>
+                    <option>Otra / Something else</option>
+                  </select>
+                  <span class="msg">Elige el tipo de sesión.</span></div>
+              </div>
+              <div class="frow">
+                <div class="field"><label for="f-date">Fecha deseada / Date</label>
+                  <input id="f-date" name="fecha" type="date">
+                  <span class="msg">Fecha no válida.</span></div>
+                <div class="field"><label for="f-where">Locación o ciudad</label>
+                  <input id="f-where" name="lugar" type="text" placeholder="Lincoln, Crete…">
+                  <span class="msg"></span></div>
+              </div>
+              <div class="field"><label for="f-msg">Cuéntame de la sesión</label>
+                <textarea id="f-msg" name="mensaje" required placeholder="¿Quiénes salen en las fotos? ¿Qué te gustaría recordar de este momento?"></textarea>
+                <span class="msg">Escribe unas líneas, por favor.</span></div>
+              <button class="btn brass" type="submit">Enviar solicitud <span class="arw">&rarr;</span></button>
+              <p class="formnote">Respondo en 24–48 horas. También puedes escribirme directo por WhatsApp.</p>
+            </form>
+            <div id="formok" role="status" aria-live="polite">
+              <h3>¡Gracias!</h3>
+              <p>Tu solicitud está en camino. Te contesto en 24–48 horas — revisa también tu carpeta de spam.</p>
+            </div>
+          </div>
+          <div>
+            <!-- TODO: replace placeholder contact details -->
+            <div class="contactlinks">
+              <a class="clink wa" href="https://wa.me/14025550142" target="_blank" rel="noopener">
+                <span class="ic" aria-hidden="true">WA</span>
+                <span><b>(402) 555-0142</b><small>WhatsApp · respuesta rápida</small></span>
+              </a>
+              <a class="clink" href="tel:+14025550142">
+                <span class="ic" aria-hidden="true">TEL</span>
+                <span><b>(402) 555-0142</b><small>Llamar / call</small></span>
+              </a>
+              <a class="clink" href="mailto:hello@halidestudio.com">
+                <span class="ic" aria-hidden="true">@</span>
+                <span><b>hello@halidestudio.com</b><small>Correo / email</small></span>
+              </a>
+              <a class="clink" href="https://instagram.com/mirel_photoart" target="_blank" rel="noopener">
+                <span class="ic" aria-hidden="true">IG</span>
+                <span><b>@mirel_photoart</b><small>Instagram · trabajo reciente</small></span>
+              </a>
+            </div>
+            <div class="badges" style="margin-top:18px">
+              <span class="badge on">Se habla español</span>
+              <span class="badge">Lincoln · Crete · SE Nebraska</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer id="pie">
+  <div class="footgrid">
+    <div>
+      <p class="wm">Halide</p>
+      <p style="font-family:Georgia,serif; font-style:italic; font-size:18px; color:#E3D9C9; margin:0 0 10px">Halide Studio — momentos que se quedan.</p>
+      <p style="font-size:13.5px; max-width:44ch">Un haluro de plata es el cristal que atrapa la luz y la sostiene. Eso intentamos hacer aquí. Lincoln · Crete · Southeast Nebraska — and wherever the story takes us.</p>
+    </div>
+    <div>
+      <h4>Galería</h4>
+      <a href="#bodas">Bodas / Weddings</a>
+      <a href="#familiar">Familiar / Family</a>
+      <a href="#maternidad">Maternidad / Maternity</a>
+      <a href="#retratos">Retratos / Portraits</a>
+      <a href="#smashcake">Smash Cake</a>
+    </div>
+    <div>
+      <h4>Estudio</h4>
+      <a href="#sobre">Sobre mí</a>
+      <a href="#inversion">Inversión</a>
+      <a href="#proceso">Proceso</a>
+      <a href="#faq">Preguntas frecuentes</a>
+      <!-- TODO: replace placeholder contact details -->
+      <a href="mailto:hello@halidestudio.com">hello@halidestudio.com</a>
+      <a href="tel:+14025550142">(402) 555-0142</a>
+      <a href="https://instagram.com/mirel_photoart" target="_blank" rel="noopener">@mirel_photoart</a>
+    </div>
+  </div>
+  <div class="footbase">
+    <span>© <span id="yr">2026</span> Halide Studio · halidestudio.com</span>
+    <span>Se habla español · Bilingual sessions</span>
+    <span>Galería 3D construida a mano con WebGL</span>
+  </div>
+</footer>
+
+<div id="minimap" aria-hidden="true">
+  <div class="mtitle">Plano · You are here</div>
+  <svg width="196" height="52" viewBox="0 0 196 52" role="img" aria-label="Plano de la galería"></svg>
+</div>
+
+<a id="floatcta" href="#contacto">Reservar sesión</a>
+
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Obra ampliada">
+  <button id="lbclose" aria-label="Cerrar">&times;</button>
+  <div class="lbinner">
+    <figure class="lbframe"><img id="lbimg" src="assets/hero-1.jpg" alt="Obra de Halide Studio"></figure>
+    <div class="lbmeta">
+      <p class="kicker" id="lbcat">Sala</p>
+      <h3 id="lbtitle">Obra</h3>
+      <p id="lbdesc">Fotografía de Halide Studio.</p>
+      <a class="btn brass" href="#contacto" id="lbcta">Reservar este tipo de sesión</a>
+      <div class="lbnav">
+        <button id="lbprev" aria-label="Obra anterior">&larr;</button>
+        <button id="lbnext" aria-label="Obra siguiente">&rarr;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/perf-shim.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   0. basics
+   ============================================================ */
+var doc = document, win = window, htmlEl = doc.documentElement;
+var isTouch = matchMedia('(hover: none)').matches || ('ontouchstart' in win);
+var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+var IS_MOBILE = matchMedia('(max-width: 780px)').matches;
+
+doc.getElementById('yr').textContent = new Date().getFullYear();
+
+/* split the hero wordmark into 3D letters */
+(function(){
+  var h = doc.querySelector('[data-split]');
+  if(!h) return;
+  var txt = h.getAttribute('data-split'), out = '';
+  for(var i=0;i<txt.length;i++){
+    out += '<span style="animation-delay:'+(0.14+i*0.075).toFixed(3)+'s">'+txt.charAt(i)+'</span>';
+  }
+  h.innerHTML = out;
+})();
+
+/* film grain, generated at runtime (no external files) */
+(function(){
+  try{
+    var c = doc.createElement('canvas'); c.width = c.height = 180;
+    var g = c.getContext('2d'), im = g.createImageData(180,180), d = im.data;
+    for(var i=0;i<d.length;i+=4){
+      var v = 118 + (Math.random()*140|0);
+      d[i]=d[i+1]=d[i+2]=v; d[i+3]=255;
+    }
+    g.putImageData(im,0,0);
+    doc.getElementById('grain').style.backgroundImage = 'url('+c.toDataURL()+')';
+  }catch(e){}
+})();
+
+/* ============================================================
+   1. content model — every photo, literal asset paths
+   ============================================================ */
+var CATS = [
+  { id:'bodas', es:'Bodas', en:'Weddings', tint:[0.949,0.925,0.886],
+    blurb:'Cobertura tranquila del día completo, sin coreografía.',
+    photos:[
+      {src:'assets/boda-1.jpg', a:854/1280,  t:'Antes de la ceremonia'},
+      {src:'assets/boda-2.jpg', a:1280/1024, t:'La escalinata'},
+      {src:'assets/boda-3.jpg', a:1024/1280, t:'Detalles del vestido'},
+      {src:'assets/boda-4.jpg', a:1280/1024, t:'La ceremonia'},
+      {src:'assets/boda-5.jpg', a:1024/1280, t:'Recién casados'},
+      {src:'assets/boda-6.jpg', a:1280/1024, t:'La recepción'},
+      {src:'assets/boda-7.jpg', a:1024/1280, t:'Primer baile'},
+      {src:'assets/boda-8.jpg', a:1280/1024, t:'El brindis'},
+      {src:'assets/boda-9.jpg', a:1024/1280, t:'Última luz'}
+    ]},
+  { id:'familiar', es:'Familiar', en:'Family', tint:[0.863,0.776,0.690],
+    blurb:'La familia que son este año, sin portarse bien.',
+    photos:[
+      {src:'assets/familiar-1.jpg', a:1024/1280, t:'Caminata al atardecer'},
+      {src:'assets/familiar-2.jpg', a:1024/1280, t:'Madre e hija'},
+      {src:'assets/familiar-3.jpg', a:989/1280,  t:'Retrato cálido'},
+      {src:'assets/familiar-4.jpg', a:989/1280,  t:'En brazos'},
+      {src:'assets/familiar-5.jpg', a:854/1280,  t:'Hermanos'},
+      {src:'assets/familiar-6.jpg', a:854/1280,  t:'Campo abierto'},
+      {src:'assets/familiar-7.jpg', a:853/1280,  t:'Manos'},
+      {src:'assets/familiar-8.jpg', a:1280/1024, t:'Luz de tarde'}
+    ]},
+  { id:'maternidad', es:'Maternidad', en:'Maternity', tint:[0.914,0.812,0.788],
+    blurb:'La espera, junto al agua y a la hora dorada.',
+    photos:[
+      {src:'assets/maternidad-1.jpg', a:1280/853,  t:'Junto al agua'},
+      {src:'assets/maternidad-2.jpg', a:853/1280,  t:'Vestido largo'},
+      {src:'assets/maternidad-3.jpg', a:1024/1280, t:'Contraluz'},
+      {src:'assets/maternidad-4.jpg', a:1280/1024, t:'Los dos'},
+      {src:'assets/maternidad-5.jpg', a:1280/1024, t:'Tela al viento'},
+      {src:'assets/maternidad-6.jpg', a:1024/1280, t:'Luz suave'},
+      {src:'assets/maternidad-7.jpg', a:1280/1024, t:'El lago'},
+      {src:'assets/maternidad-8.jpg', a:1024/1280, t:'Manos sobre el vientre'},
+      {src:'assets/maternidad-9.jpg', a:1024/1280, t:'Hora dorada'}
+    ]},
+  { id:'retratos', es:'Retratos', en:'Portraits', tint:[0.180,0.212,0.192],
+    blurb:'Una sola luz, un fondo profundo y la persona.',
+    photos:[
+      {src:'assets/retratos-1.jpg', a:854/1280,  t:'Luz lateral'},
+      {src:'assets/retratos-2.jpg', a:1280/854,  t:'Azul profundo'},
+      {src:'assets/retratos-3.jpg', a:853/1280,  t:'Fondo marrón'},
+      {src:'assets/retratos-4.jpg', a:854/1280,  t:'Graduación'},
+      {src:'assets/retratos-5.jpg', a:1280/914,  t:'Ambiental'},
+      {src:'assets/retratos-6.jpg', a:914/1280,  t:'Luz de ventana'},
+      {src:'assets/retratos-7.jpg', a:854/1280,  t:'Profesional'},
+      {src:'assets/retratos-8.jpg', a:1280/853,  t:'Mirada directa'},
+      {src:'assets/retratos-9.jpg', a:1280/854,  t:'Editorial'}
+    ]},
+  { id:'smashcake', es:'Smash Cake', en:'First birthday', tint:[0.941,0.863,0.863],
+    blurb:'Un año, un pastel y cero reglas.',
+    photos:[
+      {src:'assets/smashcake-1.jpg', a:1280/1024, t:'Frente al pastel'},
+      {src:'assets/smashcake-2.jpg', a:1280/854,  t:'El set'},
+      {src:'assets/smashcake-3.jpg', a:1280/854,  t:'Primera prueba'},
+      {src:'assets/smashcake-4.jpg', a:876/1280,  t:'La corona'},
+      {src:'assets/smashcake-5.jpg', a:854/1280,  t:'Desastre glorioso'},
+      {src:'assets/smashcake-6.jpg', a:1280/854,  t:'Fiesta completa'},
+      {src:'assets/smashcake-7.jpg', a:1024/1280, t:'Después'}
+    ]}
+];
+var HERO = {src:'assets/hero-1.jpg', a:1024/1280, t:'La flor magenta'};
+
+/* ============================================================
+   2. corridor plan
+   ============================================================ */
+var HALF_W  = IS_MOBILE ? 2.85 : 4.15;
+var WALL_H  = IS_MOBILE ? 4.8  : 5.4;
+var CAM_Y   = 1.60;
+var SPACING = IS_MOBILE ? 5.4 : 4.6;
+var ENTRY   = 18;
+var OUTRO   = 62;
+
+var bands = [], tints = [[0.910,0.878,0.831]];
+var zc = -ENTRY;
+for(var ci=0; ci<CATS.length; ci++){
+  bands.push(zc);
+  tints.push(CATS[ci].tint);
+  CATS[ci].zStart = zc;
+  zc -= CATS[ci].photos.length * SPACING;
+  CATS[ci].zEnd = zc;
+}
+bands.push(zc);
+tints.push([0.871,0.827,0.769]);
+var TOTAL_LEN = -zc + OUTRO;
+var FLOOR_LEN = TOTAL_LEN + 40;
+var FLOOR_MID = -TOTAL_LEN/2 + 8;
+
+/* ============================================================
+   3. GLSL
+   ============================================================ */
+var FOG_UNIFORMS = 'uniform vec3 uFog; uniform vec2 uFogRange;';
+var FOG_APPLY = 'col = mix(col, uFog, smoothstep(uFogRange.x, uFogRange.y, vDepth));';
+
+/* plaster/grain comes from one small procedurally generated texture instead of
+   an fbm loop — same look, a fraction of the fragment cost */
+var NOISE = 'uniform sampler2D uNoise;';
+
+/* artwork quads keep a plain world-space vertex shader */
+var VERT_WORLD = [
+'varying vec3 vWorld;',
+'varying vec2 vUv2;',
+'varying float vDepth;',
+'void main(){',
+'  vUv2 = uv;',
+'  vec4 wp = modelMatrix * vec4(position,1.0);',
+'  vWorld = wp.xyz;',
+'  vec4 mv = viewMatrix * wp;',
+'  vDepth = -mv.z;',
+'  gl_Position = projectionMatrix * mv;',
+'}'
+].join('\n');
+
+/* The architecture (walls, floor, ceiling, trim) is finely tessellated and its
+   spotlight pools are evaluated PER VERTEX, so the fragment stage stays cheap
+   even on software rasterisers. uFall shapes each pool into an ellipsoid. */
+var LIGHT_VS = [
+'uniform vec4 uLights[6];',
+'uniform vec3 uFall;',
+'uniform float uK;',
+'uniform float uSide;',
+'float poolAt(vec3 w){',
+'  float pool = 0.0;',
+'  for(int i=0;i<6;i++){',
+'    vec4 L = uLights[i];',
+'    vec3 dv = (w - L.xyz)/uFall;',
+'    float side = mix(1.0, step(0.0, L.x*w.x), uSide);',
+'    pool += side * L.w * exp(-dot(dv,dv)*uK);',
+'  }',
+'  return pool;',
+'}'
+].join('\n');
+
+var WALL_VERT = [
+LIGHT_VS,
+'uniform vec3 uTints[7];',
+'uniform float uBands[6];',
+'uniform float uWallH;',
+'varying vec3 vWorld; varying vec3 vBase; varying float vPool; varying float vDepth;',
+'void main(){',
+'  vec4 wp = modelMatrix * vec4(position,1.0);',
+'  vWorld = wp.xyz;',
+'  vec3 base = uTints[0];',
+'  for(int i=0;i<6;i++){',
+'    float t = clamp((uBands[i]-vWorld.z)/4.5 + 0.5, 0.0, 1.0);',
+'    t = t*t*(3.0-2.0*t);',
+'    base = mix(base, uTints[i+1], t);',
+'  }',
+'  float h = vWorld.y / uWallH;',
+'  base *= mix(0.48, 1.0, smoothstep(0.0,0.24,h)) * mix(1.0, 0.55, smoothstep(0.60,1.0,h));',
+'  vBase = base;',
+'  vPool = min(poolAt(vWorld), 1.9);',
+'  vec4 mv = viewMatrix * wp;',
+'  vDepth = -mv.z;',
+'  gl_Position = projectionMatrix * mv;',
+'}'
+].join('\n');
+
+var WALL_FRAG = [
+'precision highp float;',
+'varying vec3 vWorld; varying vec3 vBase; varying float vPool; varying float vDepth;',
+FOG_UNIFORMS,
+NOISE,
+'void main(){',
+'  vec3 nz = texture2D(uNoise, vWorld.zy*0.085).rgb;',
+'  vec3 col = vBase * (0.86 + 0.18*nz.g + 0.08*nz.r) * (0.36 + 0.86*vPool*vec3(1.10,0.96,0.79));',
+FOG_APPLY,
+'  gl_FragColor = vec4(col, 1.0);',
+'}'
+].join('\n');
+
+var SURF_VERT = [
+LIGHT_VS,
+'varying vec3 vWorld; varying float vPool; varying float vDepth;',
+'void main(){',
+'  vec4 wp = modelMatrix * vec4(position,1.0);',
+'  vWorld = wp.xyz;',
+'  vPool = poolAt(vWorld);',
+'  vec4 mv = viewMatrix * wp;',
+'  vDepth = -mv.z;',
+'  gl_Position = projectionMatrix * mv;',
+'}'
+].join('\n');
+
+var FLOOR_FRAG = [
+'precision highp float;',
+'varying vec3 vWorld; varying float vPool; varying float vDepth;',
+FOG_UNIFORMS,
+NOISE,
+'void main(){',
+'  float px = vWorld.x/0.62;',
+'  float pj = fract(sin(floor(px)*12.9898)*43758.5453);',
+'  float seamX = abs(fract(px)-0.5);',
+'  float seamZ = abs(fract((vWorld.z + pj*7.0)/3.4)-0.5);',
+'  vec3 wood = mix(vec3(0.250,0.176,0.120), vec3(0.372,0.268,0.181), pj);',
+'  wood *= 0.80 + 0.42*texture2D(uNoise, vec2(vWorld.x*1.9 + pj*3.0, vWorld.z*0.16)).r;',
+'  wood *= smoothstep(0.02, 0.11, seamX);',
+'  wood *= mix(1.0, 0.86, smoothstep(0.462,0.50,seamZ));',
+'  float pl = min(vPool, 1.7);',
+'  vec3 col = wood * (0.42 + 0.72*pl*vec3(1.12,0.96,0.78)) + vec3(0.075,0.060,0.041)*pl*pl*0.5;',
+FOG_APPLY,
+'  gl_FragColor = vec4(col,1.0);',
+'}'
+].join('\n');
+
+var CEIL_FRAG = [
+'precision highp float;',
+'varying vec3 vWorld; varying float vPool; varying float vDepth;',
+FOG_UNIFORMS,
+'void main(){',
+'  vec3 col = vec3(0.132,0.107,0.086) + vec3(0.58,0.44,0.26)*min(vPool,1.6);',
+FOG_APPLY,
+'  gl_FragColor = vec4(col,1.0);',
+'}'
+].join('\n');
+
+var TRIM_FRAG = [
+'precision highp float;',
+'varying vec3 vWorld; varying float vPool; varying float vDepth;',
+FOG_UNIFORMS,
+'uniform vec3 uColor;',
+'void main(){',
+'  vec3 col = uColor * (0.36 + 0.95*min(vPool,1.6)*vec3(1.10,0.96,0.80));',
+FOG_APPLY,
+'  gl_FragColor = vec4(col,1.0);',
+'}'
+].join('\n');
+
+/* artwork: frame moulding + mat + inner shadow + a warm spotlight whose
+   intensity peaks as the work passes the camera + distance desaturation.
+   Drawn OPAQUE so early-z kills the wall behind it; the soft contact shadow
+   is a separate, very cheap quad sitting just behind on the wall. */
+var ART_FRAG = [
+'precision highp float;',
+'varying vec3 vWorld; varying vec2 vUv2; varying float vDepth;',
+FOG_UNIFORMS,
+'uniform sampler2D uTex;',
+'uniform vec2  uFrame;',
+'uniform float uTexA;',
+'uniform float uReady;',
+'uniform float uProx;',
+'uniform float uHover;',
+'uniform vec3  uMat;',
+'uniform vec3  uWood;',
+'void main(){',
+'  vec2 q = (vUv2 - 0.5) * uFrame;',
+'  float W = uFrame.x*0.5, H = uFrame.y*0.5;',
+'  float d = min(W - abs(q.x), H - abs(q.y));',
+'  float fb = 0.050 + 0.012*uFrame.y;',
+'  float mw = 0.070 + 0.055*uFrame.y;',
+'  float PW = W - fb - mw, PH = H - fb - mw;',
+'  float isPhoto = step(fb+mw, d);',
+'  vec2 puv = q/vec2(PW,PH)*0.5 + 0.5;',
+'  float rectA = PW/PH;',
+'  vec2 sc = vec2(1.0);',
+'  if(uTexA > rectA) sc.x = rectA/uTexA; else sc.y = uTexA/rectA;',
+'  puv = (puv-0.5)*sc + 0.5;',
+'  vec3 photo = texture2D(uTex, clamp(puv, 0.002, 0.998)).rgb;',
+'  photo = mix(uMat*0.90, photo, uReady);',
+'  vec3 wood = uWood * (0.55 + 0.85*smoothstep(0.0, fb, d));',
+'  float brass = smoothstep(fb*0.60, fb*0.96, d) * (1.0 - smoothstep(fb*0.96, fb*1.16, d));',
+'  wood = mix(wood, vec3(0.80,0.64,0.38), brass*0.85);',
+'  vec3 matc = uMat * (0.84 + 0.22*smoothstep(fb, fb+mw, d));',
+'  matc *= mix(1.0, 0.66, smoothstep(fb+mw, fb+mw*0.5, d));',
+'  vec3 col = mix(wood, mix(matc, photo, isPhoto), step(fb, d));',
+'  col *= mix(1.0, mix(0.66, 1.0, smoothstep(fb+mw, fb+mw+0.05, d)), isPhoto);',
+'  float pool = mix(0.56, 1.08, smoothstep(-H*1.1, H*0.95, q.y));',
+'  pool *= 1.0 - 0.26*clamp(abs(q.x)/max(W,0.001), 0.0, 1.0);',
+'  col *= (0.40 + 0.66*uProx + 0.14*uHover) * pool;',
+'  col *= vec3(1.070, 0.991, 0.888);',
+'  float g = dot(col, vec3(0.299,0.587,0.114));',
+'  col = mix(vec3(g)*0.85, col, 0.32 + 0.68*uProx);',
+FOG_APPLY,
+'  gl_FragColor = vec4(col, 1.0);',
+'}'
+].join('\n');
+
+var SHADOW_FRAG = [
+'precision mediump float;',
+'varying vec3 vWorld; varying vec2 vUv2; varying float vDepth;',
+FOG_UNIFORMS,
+'uniform vec2 uInner;',
+'uniform float uProx;',
+'void main(){',
+'  vec2 e = abs(vUv2 - 0.5 - vec2(0.016, -0.022)) - uInner;',
+'  float sd = max(e.x, e.y);',
+'  float a = smoothstep(0.115, -0.01, sd) * (0.34 + 0.34*uProx);',
+'  float fw = smoothstep(uFogRange.x, uFogRange.y, vDepth);',
+'  gl_FragColor = vec4(mix(vec3(0.028,0.021,0.016), uFog, fw), a*(1.0-fw));',
+'}'
+].join('\n');
+
+/* ============================================================
+   4. scene
+   ============================================================ */
+var renderer, scene, camera, arts = [], lightData = [], webglOK = false;
+var FOG_COL = new THREE.Color(0.140,0.106,0.079);
+var fogRange = new THREE.Vector2(IS_MOBILE ? 8 : 9, IS_MOBILE ? 32 : 40);
+var uLightsArr = [], NLIGHT = 6;
+for(var li=0; li<NLIGHT; li++) uLightsArr.push(new THREE.Vector4(0,0,99999,0));
+var noiseTex = null;
+
+/* one small procedural texture: R = fine grain, G = soft blotches, B = per-plank jitter */
+function makeNoiseTexture(){
+  var S = 128;
+  var c = doc.createElement('canvas'); c.width = c.height = S;
+  var g = c.getContext('2d'), im = g.createImageData(S,S), d = im.data;
+  function grid(n){
+    var a = [], i;
+    for(i=0;i<n*n;i++) a.push(Math.random());
+    return function(x,y){
+      var fx = x*n, fy = y*n;
+      var x0 = Math.floor(fx)%n, y0 = Math.floor(fy)%n;
+      var x1 = (x0+1)%n, y1 = (y0+1)%n;
+      var tx = fx-Math.floor(fx), ty = fy-Math.floor(fy);
+      tx = tx*tx*(3-2*tx); ty = ty*ty*(3-2*ty);
+      var v00=a[y0*n+x0], v10=a[y0*n+x1], v01=a[y1*n+x0], v11=a[y1*n+x1];
+      return (v00+(v10-v00)*tx) + ((v01+(v11-v01)*tx) - (v00+(v10-v00)*tx))*ty;
+    };
+  }
+  var soft = grid(8), mid = grid(24), plank = grid(6);
+  for(var y=0;y<S;y++){
+    for(var x=0;x<S;x++){
+      var u = x/S, v = y/S, o = (y*S+x)*4;
+      d[o]   = Math.max(0, Math.min(255, (0.55*mid(u,v) + 0.45*Math.random())*255));
+      d[o+1] = Math.max(0, Math.min(255, (0.70*soft(u,v) + 0.30*mid(u,v))*255));
+      d[o+2] = Math.max(0, Math.min(255, plank(u,v)*255));
+      d[o+3] = 255;
+    }
+  }
+  g.putImageData(im,0,0);
+  var t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.minFilter = THREE.LinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = false;
+  return t;
+}
+
+function sharedUniforms(fall, k, side){
+  return {
+    uFog:{value:FOG_COL}, uFogRange:{value:fogRange}, uLights:{value:uLightsArr},
+    uNoise:{value:noiseTex},
+    uFall:{value:new THREE.Vector3(fall[0],fall[1],fall[2])},
+    uK:{value:k}, uSide:{value:side || 0}
+  };
+}
+
+function buildScene(){
+  var canvas = doc.getElementById('corridor');
+  noiseTex = makeNoiseTexture();
+  renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:!IS_MOBILE, alpha:false});
+  renderer.setPixelRatio(Math.min(win.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2));
+  renderer.setSize(win.innerWidth, win.innerHeight, false);
+  renderer.setClearColor(FOG_COL, 1);
+
+  scene = new THREE.Scene();
+  scene.background = FOG_COL;
+  scene.fog = new THREE.Fog(FOG_COL.getHex(), fogRange.x, fogRange.y);
+
+  camera = new THREE.PerspectiveCamera(58, win.innerWidth/win.innerHeight, 0.1, 400);
+  camera.position.set(0, CAM_Y, 4);
+
+  var tintUni = [], i;
+  for(i=0;i<tints.length;i++) tintUni.push(new THREE.Vector3(tints[i][0],tints[i][1],tints[i][2]));
+  while(tintUni.length < 7) tintUni.push(new THREE.Vector3(0.9,0.87,0.83));
+  var bandUni = bands.slice(0,6);
+  while(bandUni.length < 6) bandUni.push(-99999);
+
+  var lenSeg = Math.round(FLOOR_LEN/0.55);
+
+  /* ---- walls: room tint + spotlight pools resolved per vertex ---- */
+  var wallGeo = new THREE.PlaneGeometry(FLOOR_LEN, WALL_H, lenSeg, 12);
+  for(var s=0; s<2; s++){
+    var sign = (s === 0) ? -1 : 1;
+    var u = sharedUniforms([6.0, 2.55, 3.30], 1.15, 1);
+    u.uTints = {value:tintUni};
+    u.uBands = {value:bandUni};
+    u.uWallH = {value:WALL_H};
+    var wall = new THREE.Mesh(wallGeo, new THREE.ShaderMaterial({
+      uniforms:u, vertexShader:WALL_VERT, fragmentShader:WALL_FRAG
+    }));
+    wall.position.set(sign*HALF_W, WALL_H/2, FLOOR_MID);
+    wall.rotation.y = (sign === -1) ? Math.PI/2 : -Math.PI/2;
+    scene.add(wall);
+  }
+
+  /* ---- floor + ceiling ---- */
+  var slabGeo = new THREE.PlaneGeometry(HALF_W*2, FLOOR_LEN, 8, Math.round(FLOOR_LEN/0.7));
+  var floor = new THREE.Mesh(slabGeo, new THREE.ShaderMaterial({
+    uniforms:sharedUniforms([2.8, 6.0, 4.2], 1.0, 0), vertexShader:SURF_VERT, fragmentShader:FLOOR_FRAG }));
+  floor.rotation.x = -Math.PI/2;
+  floor.position.set(0, 0, FLOOR_MID);
+  scene.add(floor);
+
+  var ceil = new THREE.Mesh(slabGeo, new THREE.ShaderMaterial({
+    uniforms:sharedUniforms([1.6, 5.0, 1.45], 1.4, 0), vertexShader:SURF_VERT, fragmentShader:CEIL_FRAG }));
+  ceil.rotation.x = Math.PI/2;
+  ceil.position.set(0, WALL_H, FLOOR_MID);
+  scene.add(ceil);
+
+  function trimMat(hex){
+    var u = sharedUniforms([5.0, 3.6, 4.4], 1.0, 0);
+    u.uColor = {value:new THREE.Color(hex)};
+    return new THREE.ShaderMaterial({uniforms:u, vertexShader:SURF_VERT, fragmentShader:TRIM_FRAG});
+  }
+
+  /* ---- baseboards ---- */
+  var baseGeo = new THREE.PlaneGeometry(FLOOR_LEN, 0.26, lenSeg, 1);
+  var baseMat = trimMat(0x2A1F17);
+  for(var b=0;b<2;b++){
+    var bs = (b===0) ? -1 : 1;
+    var bb = new THREE.Mesh(baseGeo, baseMat);
+    bb.position.set(bs*(HALF_W-0.03), 0.13, FLOOR_MID);
+    bb.rotation.y = (bs === -1) ? Math.PI/2 : -Math.PI/2;
+    scene.add(bb);
+  }
+
+  /* ---- doorway portals at every room threshold ---- */
+  var doorHalf = HALF_W*0.62;
+  var jambW = HALF_W - doorHalf;
+  var lintelH = 1.0;
+  var portalMat = trimMat(0x40311F);
+  var lintelGeo = new THREE.BoxGeometry(HALF_W*2, lintelH, 0.32, 10, 3, 1);
+  var jambGeo = new THREE.BoxGeometry(jambW, WALL_H-lintelH, 0.32, 3, 12, 1);
+  for(var p=0; p<bands.length; p++){
+    var pz = bands[p];
+    var lin = new THREE.Mesh(lintelGeo, portalMat);
+    lin.position.set(0, WALL_H - lintelH/2, pz);
+    scene.add(lin);
+    for(var j=0;j<2;j++){
+      var js = (j===0) ? -1 : 1;
+      var jamb = new THREE.Mesh(jambGeo, portalMat);
+      jamb.position.set(js*(HALF_W - jambW/2), (WALL_H-lintelH)/2, pz);
+      scene.add(jamb);
+    }
+  }
+
+  /* artworks */
+  var loader = new THREE.TextureLoader();
+  var texCache = {};
+  function getTex(src, onReady){
+    var hit = texCache[src];
+    if(hit){
+      if(hit.__ok) onReady(); else hit.__cbs.push(onReady);
+      return hit;
+    }
+    var t = loader.load(src, function(){
+      t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
+      t.generateMipmaps = false; t.needsUpdate = true; t.__ok = true;
+      for(var q=0;q<t.__cbs.length;q++) t.__cbs[q]();
+      t.__cbs.length = 0;
+    });
+    t.__cbs = [onReady];
+    t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
+    t.generateMipmaps = false;
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    texCache[src] = t;
+    return t;
+  }
+  var MAT_COL = new THREE.Color(0.925,0.905,0.872);
+  var WOOD_COL = new THREE.Color(0.150,0.110,0.082);
+  var SPAD = 1.26;
+
+  function hang(item, catIndex, z, side, seed, endWall){
+    var a = item.a;
+    var wobble = 0.88 + 0.26*((seed*0.6180339887) % 1);
+    var H;
+    if(a < 0.92) H = 2.34*wobble;
+    else if(a > 1.12) H = 1.80*wobble;
+    else H = 2.02*wobble;
+    H = Math.min(H, WALL_H*0.52);
+    var W = H*a;
+    if(W > HALF_W*1.12){ W = HALF_W*1.12; H = W/a; }
+
+    var cy = 1.60 + 0.30*Math.sin(seed*2.3) + (a > 1.12 ? 0.14 : 0.0);
+    var minY = H/2 + 0.44, maxY = WALL_H - lintelH - 0.30 - H/2;
+    if(maxY < minY) maxY = minY;
+    cy = Math.max(minY, Math.min(cy, maxY));
+
+    var rotY = endWall ? 0 : ((side === -1) ? Math.PI/2 : -Math.PI/2);
+    var wallX = endWall ? 0 : side*(HALF_W - 0.02);
+    var artX  = endWall ? 0 : side*(HALF_W - 0.075);
+    var shZ   = endWall ? z : z;
+    var artZ  = endWall ? z + 0.055 : z;
+
+    /* soft contact shadow on the plaster, just behind the frame */
+    var su = { uFog:{value:FOG_COL}, uFogRange:{value:fogRange},
+               uInner:{value:new THREE.Vector2(0.5/SPAD, 0.5/SPAD)}, uProx:{value:0} };
+    var shadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(W*SPAD, H*SPAD, 1, 1),
+      new THREE.ShaderMaterial({uniforms:su, vertexShader:VERT_WORLD, fragmentShader:SHADOW_FRAG,
+        transparent:true, depthWrite:false})
+    );
+    shadow.position.set(wallX, cy, shZ);
+    shadow.rotation.y = rotY;
+    shadow.renderOrder = 3;
+    scene.add(shadow);
+
+    var u = { uFog:{value:FOG_COL}, uFogRange:{value:fogRange} };
+    u.uTex   = {value:null};
+    u.uFrame = {value:new THREE.Vector2(W,H)};
+    u.uTexA  = {value:a};
+    u.uReady = {value:0};
+    u.uProx  = {value:0};
+    u.uHover = {value:0};
+    u.uMat   = {value:MAT_COL};
+    u.uWood  = {value:WOOD_COL};
+    var mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(W, H, 1, 1),
+      new THREE.ShaderMaterial({uniforms:u, vertexShader:VERT_WORLD, fragmentShader:ART_FRAG})
+    );
+    mesh.position.set(artX, cy, artZ);
+    mesh.rotation.y = rotY;
+    mesh.userData = {cat:catIndex, item:item, z:z, shadow:shadow, u:u, su:su};
+    scene.add(mesh);
+    arts.push(mesh);
+    lightData.push({x: endWall ? 0.0 : side*(HALF_W-0.45), y:cy + H*0.5 + 0.42,
+                    z: endWall ? z + 1.1 : z, i: endWall ? 1.25 : 1.0});
+
+    u.uTex.value = getTex(item.src, function(){
+      var t0 = performance.now();
+      (function fade(){
+        var k = Math.min(1, (performance.now()-t0)/560);
+        u.uReady.value = k;
+        dirty = true;
+        if(k < 1) requestAnimationFrame(fade);
+      })();
+    });
+  }
+
+  /* the featured print in the entrance hall */
+  hang(HERO, -1, -9.4, -1, 0.31);
+
+  for(var c=0; c<CATS.length; c++){
+    var cat = CATS[c];
+    for(i=0;i<cat.photos.length;i++){
+      var az = cat.zStart - (i + 0.62)*SPACING;
+      hang(cat.photos[i], c, az, (i % 3 === 1) ? -1 : 1, (c*7 + i*3 + 1)*0.37);
+    }
+  }
+
+  /* the long exit hall gets a salon hang — a second pass of favourites, so the
+     booking half of the page is still a gallery and never an empty corridor */
+  var EPILOGUE = [
+    {src:'assets/boda-2.jpg',       a:1280/1024, t:'La escalinata',   c:0},
+    {src:'assets/maternidad-5.jpg', a:1280/1024, t:'Tela al viento',  c:2},
+    {src:'assets/retratos-4.jpg',   a:854/1280,  t:'Graduación',      c:3},
+    {src:'assets/familiar-8.jpg',   a:1280/1024, t:'Luz de tarde',    c:1},
+    {src:'assets/smashcake-6.jpg',  a:1280/854,  t:'Fiesta completa', c:4},
+    {src:'assets/boda-7.jpg',       a:1024/1280, t:'Primer baile',    c:0},
+    {src:'assets/maternidad-1.jpg', a:1280/853,  t:'Junto al agua',   c:2},
+    {src:'assets/retratos-6.jpg',   a:914/1280,  t:'Luz de ventana',  c:3},
+    {src:'assets/familiar-2.jpg',   a:1024/1280, t:'Madre e hija',    c:1},
+    {src:'assets/smashcake-4.jpg',  a:876/1280,  t:'La corona',       c:4}
+  ];
+  var ez = CATS[CATS.length-1].zEnd - 6.5;
+  for(i=0;i<EPILOGUE.length;i++){
+    hang(EPILOGUE[i], EPILOGUE[i].c, ez - i*4.9, (i % 3 === 1) ? -1 : 1, (i*5 + 3)*0.29);
+  }
+
+  /* wall-washers so the entrance and the exit hall are not black corridors */
+  var hz;
+  for(hz = -3.5; hz > -ENTRY + 1; hz -= 6.2){
+    lightData.push({x:(hz % 12 > -6 ? 1 : -1)*(HALF_W-0.45), y:3.35, z:hz, i:0.62});
+  }
+  var exitStart = ez - EPILOGUE.length*4.9 - 4, sgn = 1;
+  for(hz = exitStart; hz > -TOTAL_LEN + 3; hz -= 6.6){
+    lightData.push({x:sgn*(HALF_W-0.45), y:3.35, z:hz, i:0.68});
+    sgn = -sgn;
+  }
+
+  /* the corridor terminates on a wall with one last print */
+  var endU = sharedUniforms([6.0, 2.55, 3.30], 1.15, 0);
+  endU.uTints = {value:tintUni};
+  endU.uBands = {value:bandUni};
+  endU.uWallH = {value:WALL_H};
+  var endWallMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(HALF_W*2, WALL_H, 10, 12),
+    new THREE.ShaderMaterial({uniforms:endU, vertexShader:WALL_VERT, fragmentShader:WALL_FRAG}));
+  endWallMesh.position.set(0, WALL_H/2, -TOTAL_LEN);
+  scene.add(endWallMesh);
+  hang(HERO, -1, -TOTAL_LEN + 0.02, 1, 1.77, true);
+
+  lightData.sort(function(x,y){ return y.z - x.z; });
+
+  win.addEventListener('resize', onResize);
+  onResize();
+  webglOK = true;
+  dirty = true;
+}
+
+function onResize(){
+  if(!renderer) return;
+  var w = win.innerWidth, h = win.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w/h;
+  var hHalf = 0.735;                                  /* ~42 deg horizontal half-FOV */
+  var fov = 2*Math.atan(Math.tan(hHalf)/camera.aspect) * 180/Math.PI;
+  camera.fov = Math.max(46, Math.min(fov, 84));
+  camera.updateProjectionMatrix();
+  dirty = true;
+}
+
+try{
+  var probe = doc.createElement('canvas');
+  var hasGL = !!(win.THREE && (probe.getContext('webgl2') || probe.getContext('webgl') || probe.getContext('experimental-webgl')));
+  if(!hasGL) throw new Error('no webgl');
+  buildScene();
+}catch(err){
+  webglOK = false;
+}
+if(!webglOK){ htmlEl.className += ' no-webgl'; }
+
+/* ============================================================
+   5. scroll -> camera z (piecewise, anchored to the DOM)
+   ============================================================ */
+var anchors = [];
+function buildAnchors(){
+  var list = [
+    ['inicio', 0],
+    ['sobre', -9],
+    ['bodas', CATS[0].zStart],
+    ['familiar', CATS[1].zStart],
+    ['maternidad', CATS[2].zStart],
+    ['retratos', CATS[3].zStart],
+    ['smashcake', CATS[4].zStart],
+    ['inversion', CATS[4].zEnd]
+  ];
+  anchors = [];
+  var vh = win.innerHeight, i;
+  for(i=0;i<list.length;i++){
+    var el = doc.getElementById(list[i][0]);
+    if(!el) continue;
+    var y = (i === 0) ? 0 : (el.getBoundingClientRect().top + win.pageYOffset - vh*0.40);
+    anchors.push({y:Math.max(0,y), z:list[i][1]});
+  }
+  for(i=1;i<anchors.length;i++){
+    if(anchors[i].y <= anchors[i-1].y) anchors[i].y = anchors[i-1].y + 100;
+  }
+  var maxY = Math.max(1, doc.documentElement.scrollHeight - vh);
+  if(anchors[anchors.length-1].y >= maxY - 100) anchors[anchors.length-1].y = maxY - 300;
+  anchors.push({y:maxY, z:-TOTAL_LEN});
+}
+
+function scrollToZ(y){
+  if(anchors.length < 2) return 0;
+  if(y <= anchors[0].y) return anchors[0].z;
+  for(var i=1;i<anchors.length;i++){
+    if(y <= anchors[i].y){
+      var a = anchors[i-1], b = anchors[i];
+      return a.z + (b.z - a.z) * ((y - a.y)/Math.max(1,(b.y - a.y)));
+    }
+  }
+  return anchors[anchors.length-1].z;
+}
+
+buildAnchors();
+var reanchor = null;
+win.addEventListener('resize', function(){ clearTimeout(reanchor); reanchor = setTimeout(buildAnchors, 160); });
+win.addEventListener('load', function(){ setTimeout(buildAnchors, 250); });
+
+/* ============================================================
+   6. render loop
+   ============================================================ */
+var targetZ = 0, curZ = 0, mx = 0, my = 0, tmx = 0, tmy = 0;
+var visible = true, lastLightZ = 1e9;
+
+function updateLights(camZ){
+  var n = lightData.length;
+  if(!n) return;
+  var best = 0, bestD = 1e9, i;
+  for(i=0;i<n;i++){
+    var d = Math.abs(lightData[i].z - camZ);
+    if(d < bestD){ bestD = d; best = i; }
+  }
+  var start = Math.max(0, Math.min(best - 2, n - NLIGHT));
+  for(i=0;i<NLIGHT;i++){
+    var L = lightData[start + i];
+    if(L) uLightsArr[i].set(L.x, L.y, L.z, L.i);
+    else uLightsArr[i].set(0,0,99999,0);
+  }
+}
+
+var dirty = true, lastT = 0;
+
+function tick(now){
+  requestAnimationFrame(tick);
+  if(!webglOK || !visible) return;
+
+  var t = now || performance.now();
+  var dt = lastT ? Math.min(0.6, (t - lastT)/1000) : 0.016;
+  lastT = t;
+  /* frame-rate independent smoothing: same feel at 15fps and 144fps */
+  var k = reduced ? 1 : (1 - Math.exp(-dt/0.13));
+
+  var y = win.pageYOffset || htmlEl.scrollTop || 0;
+  targetZ = scrollToZ(y);
+  var dzc = targetZ - curZ;
+  if(Math.abs(dzc) > 0.0015){ curZ += dzc*k; dirty = true; }
+  else curZ = targetZ;
+
+  if(!reduced && !isTouch){
+    if(Math.abs(tmx-mx) > 0.001 || Math.abs(tmy-my) > 0.001){
+      mx += (tmx - mx)*k; my += (tmy - my)*k; dirty = true;
+    }
+  } else if(mx !== 0 || my !== 0){ mx *= 0.85; my *= 0.85; dirty = true; }
+
+  if(!dirty) return;                       /* idle: nothing moved, skip the frame */
+  dirty = false;
+
+  camera.rotation.order = 'YXZ';
+  camera.position.set(mx*0.30, CAM_Y + my*0.14, curZ);
+  camera.rotation.y = -mx*0.15;
+  /* on a phone the placard owns the lower screen, so pitch down a touch to
+     put the hung work into the visible band at the top */
+  camera.rotation.x = my*0.09 + (IS_MOBILE ? -0.26 : 0);
+
+  if(Math.abs(curZ - lastLightZ) > 0.25){
+    updateLights(curZ);
+    lastLightZ = curZ;
+  }
+  var far = fogRange.y + 3, range = IS_MOBILE ? 17 : 22;
+  for(var i=0;i<arts.length;i++){
+    var m = arts[i], ud = m.userData, dz = ud.z - curZ;
+    /* only works actually inside the fog range are drawn */
+    var vis = (dz < 1.6 && dz > -far);
+    m.visible = vis;
+    ud.shadow.visible = vis && dz > -far*0.72;
+    if(vis){
+      var pr = 1 - Math.min(1, Math.abs(dz + 5.5)/range);
+      pr = pr*pr*(3-2*pr);
+      ud.u.uProx.value = pr;
+      ud.su.uProx.value = pr;
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+if(webglOK) requestAnimationFrame(tick);
+
+doc.addEventListener('visibilitychange', function(){ visible = !doc.hidden; });
+if(webglOK && ('IntersectionObserver' in win)){
+  try{
+    new IntersectionObserver(function(en){ visible = en[0].isIntersecting && !doc.hidden; })
+      .observe(doc.getElementById('corridor'));
+  }catch(e){}
+}
+
+if(!isTouch && !reduced){
+  win.addEventListener('pointermove', function(e){
+    tmx = (e.clientX/win.innerWidth - 0.5)*2;
+    tmy = -(e.clientY/win.innerHeight - 0.5)*2;
+  }, {passive:true});
+}
+
+/* ============================================================
+   7. scroll UI
+   ============================================================ */
+var prog = doc.getElementById('prog');
+var topbar = doc.getElementById('topbar');
+var floatcta = doc.getElementById('floatcta');
+var minimap = doc.getElementById('minimap');
+var labelEl = doc.getElementById('roomlabel');
+var curRoom = -99, labelT = 0;
+
+(function buildMinimap(){
+  var svg = minimap.querySelector('svg');
+  var ns = 'http://www.w3.org/2000/svg';
+  var total = 0, i;
+  for(i=0;i<CATS.length;i++) total += CATS[i].photos.length;
+  var x = 3, gap = 3, W = 196 - 6 - gap*(CATS.length-1);
+  for(i=0;i<CATS.length;i++){
+    var w = W * CATS[i].photos.length/total;
+    var g = doc.createElementNS(ns,'g');
+    g.setAttribute('class','rm');
+    g.setAttribute('data-id', CATS[i].id);
+    var rect = doc.createElementNS(ns,'rect');
+    rect.setAttribute('x',x); rect.setAttribute('y',4);
+    rect.setAttribute('width',w); rect.setAttribute('height',26);
+    g.appendChild(rect);
+    var tx = doc.createElementNS(ns,'text');
+    tx.setAttribute('x', x + w/2); tx.setAttribute('y', 21);
+    tx.setAttribute('text-anchor','middle');
+    tx.textContent = (i+1 < 10 ? '0' : '') + (i+1);
+    g.appendChild(tx);
+    var lb = doc.createElementNS(ns,'text');
+    lb.setAttribute('x', x + w/2); lb.setAttribute('y', 43);
+    lb.setAttribute('text-anchor','middle');
+    lb.setAttribute('class','cap');
+    lb.setAttribute('style','font-size:6.5px');
+    lb.textContent = CATS[i].es.split(' ')[0].slice(0,10);
+    g.appendChild(lb);
+    g.addEventListener('click', function(){
+      var el = doc.getElementById(this.getAttribute('data-id'));
+      if(el) el.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block:'start'});
+    });
+    svg.appendChild(g);
+    x += w + gap;
+  }
+})();
+var mmGroups = minimap.querySelectorAll('.rm');
+
+function currentRoomIndex(z){
+  for(var i=0;i<CATS.length;i++){
+    if(z <= CATS[i].zStart && z > CATS[i].zEnd) return i;
+  }
+  return (z > CATS[0].zStart) ? -1 : CATS.length;
+}
+
+function showLabel(i){
+  var b = labelEl.querySelector('b'), s = labelEl.querySelector('span');
+  if(i >= 0 && i < CATS.length){
+    b.textContent = CATS[i].es;
+    s.textContent = 'Sala ' + (i+1 < 10 ? '0' : '') + (i+1) + ' · ' + CATS[i].en;
+  } else if(i < 0){
+    b.textContent = 'Halide';
+    s.textContent = 'Vestíbulo · Entrance hall';
+  } else {
+    b.textContent = 'Salida';
+    s.textContent = 'Reservar · Booking';
+  }
+  labelEl.className = 'show';
+  clearTimeout(labelT);
+  labelT = setTimeout(function(){ labelEl.className = ''; }, 2200);
+}
+
+var navLinks = doc.querySelectorAll('nav.mainnav a[href^="#"]');
+var sectionIds = ['sobre','bodas','familiar','maternidad','retratos','smashcake','inversion','faq','contacto'];
+
+function onScrollUI(){
+  var y = win.pageYOffset || 0;
+  var maxY = Math.max(1, doc.documentElement.scrollHeight - win.innerHeight);
+  prog.style.width = (y/maxY*100).toFixed(2) + '%';
+  topbar.className = (y > 60) ? 'top solid' : 'top';
+  floatcta.className = (y > win.innerHeight*0.7) ? 'on' : '';
+  var footTop = doc.getElementById('pie').getBoundingClientRect().top;
+  minimap.className = (y > win.innerHeight*0.3 && footTop > win.innerHeight*0.92) ? 'on' : '';
+
+  var ri = currentRoomIndex(webglOK ? curZ : scrollToZ(y));
+  if(ri !== curRoom){
+    curRoom = ri;
+    showLabel(ri);
+    for(var i=0;i<mmGroups.length;i++){
+      mmGroups[i].setAttribute('class', (i === ri) ? 'rm active' : 'rm');
+    }
+  }
+  var active = '';
+  for(var s=0;s<sectionIds.length;s++){
+    var el = doc.getElementById(sectionIds[s]);
+    if(el && el.getBoundingClientRect().top < win.innerHeight*0.45) active = sectionIds[s];
+  }
+  for(var n=0;n<navLinks.length;n++){
+    navLinks[n].setAttribute('aria-current', navLinks[n].getAttribute('href') === ('#'+active) ? 'true' : 'false');
+  }
+}
+var scrollQueued = false;
+win.addEventListener('scroll', function(){
+  if(scrollQueued) return;
+  scrollQueued = true;
+  requestAnimationFrame(function(){ scrollQueued = false; onScrollUI(); });
+}, {passive:true});
+onScrollUI();
+setInterval(onScrollUI, 500);
+
+/* ============================================================
+   8. lightbox
+   ============================================================ */
+var lb = doc.getElementById('lightbox'),
+    lbimg = doc.getElementById('lbimg'),
+    lbcat = doc.getElementById('lbcat'),
+    lbtitle = doc.getElementById('lbtitle'),
+    lbdesc = doc.getElementById('lbdesc'),
+    lbcta = doc.getElementById('lbcta');
+var lbList = [], lbIdx = 0, lastFocus = null;
+
+function buildLbList(catIndex){
+  lbList = [];
+  if(catIndex >= 0 && CATS[catIndex]){
+    var ps = CATS[catIndex].photos;
+    for(var i=0;i<ps.length;i++) lbList.push({src:ps[i].src, t:ps[i].t, cat:catIndex});
+  } else {
+    lbList = [{src:HERO.src, t:HERO.t, cat:-1}];
+  }
+}
+function renderLb(){
+  var it = lbList[lbIdx];
+  if(!it) return;
+  lbimg.src = it.src;
+  var c = (it.cat >= 0) ? CATS[it.cat] : null;
+  lbimg.alt = (c ? c.es + ' — ' : 'Halide Studio — ') + it.t;
+  lbcat.textContent = c
+    ? ('Sala ' + (it.cat+1 < 10 ? '0' : '') + (it.cat+1) + ' · ' + c.es + ' / ' + c.en)
+    : 'Obra destacada · Featured work';
+  lbtitle.textContent = it.t;
+  lbdesc.textContent = c ? c.blurb : 'La obra que abre la exposición: una sola flor magenta en blanco y negro.';
+  lbcta.textContent = c ? ('Reservar ' + c.es.toLowerCase()) : 'Reservar una sesión';
+}
+function openLb(catIndex, src){
+  buildLbList(catIndex);
+  lbIdx = 0;
+  for(var i=0;i<lbList.length;i++) if(lbList[i].src === src) lbIdx = i;
+  renderLb();
+  lastFocus = doc.activeElement;
+  lb.className = 'open';
+  doc.body.style.overflow = 'hidden';
+  doc.getElementById('lbclose').focus();
+}
+function closeLb(){
+  lb.className = '';
+  doc.body.style.overflow = '';
+  if(lastFocus && lastFocus.focus) try{ lastFocus.focus(); }catch(e){}
+}
+doc.getElementById('lbclose').addEventListener('click', closeLb);
+lb.addEventListener('click', function(e){ if(e.target === lb) closeLb(); });
+doc.getElementById('lbprev').addEventListener('click', function(){ lbIdx = (lbIdx-1+lbList.length)%lbList.length; renderLb(); });
+doc.getElementById('lbnext').addEventListener('click', function(){ lbIdx = (lbIdx+1)%lbList.length; renderLb(); });
+lbcta.addEventListener('click', closeLb);
+
+/* raycast into the corridor */
+var ray = webglOK ? new THREE.Raycaster() : null;
+var ndc = webglOK ? new THREE.Vector2() : null;
+var downXY = null;
+
+function pick(cx, cy){
+  if(!webglOK || !ray) return null;
+  ndc.x = (cx/win.innerWidth)*2 - 1;
+  ndc.y = -(cy/win.innerHeight)*2 + 1;
+  ray.setFromCamera(ndc, camera);
+  var hits = ray.intersectObjects(arts, false);
+  for(var i=0;i<hits.length;i++){
+    var uv = hits[i].uv;
+    if(!uv) continue;
+    return hits[i].object;
+  }
+  return null;
+}
+function overDom(t){
+  return !(t && t.id === 'corridor');
+}
+win.addEventListener('pointerdown', function(e){ downXY = [e.clientX, e.clientY]; }, {passive:true});
+win.addEventListener('pointerup', function(e){
+  if(!downXY) return;
+  var moved = Math.abs(e.clientX-downXY[0]) + Math.abs(e.clientY-downXY[1]);
+  downXY = null;
+  if(moved > 14 || lb.className === 'open' || overDom(e.target)) return;
+  var m = pick(e.clientX, e.clientY);
+  if(m) openLb(m.userData.cat, m.userData.item.src);
+});
+
+/* hover highlight + custom cursor */
+var cursorEl = doc.getElementById('cursor');
+var hoverMesh = null, hoverTick = 0;
+if(!isTouch && !reduced){
+  win.addEventListener('pointermove', function(e){
+    if(cursorEl) cursorEl.style.transform = 'translate('+e.clientX+'px,'+e.clientY+'px)';
+    hoverTick++;
+    if(hoverTick % 4 || !webglOK) return;
+    var m = overDom(e.target) ? null : pick(e.clientX, e.clientY);
+    if(m !== hoverMesh){
+      if(hoverMesh) hoverMesh.userData.u.uHover.value = 0;
+      hoverMesh = m;
+      if(hoverMesh) hoverMesh.userData.u.uHover.value = 1;
+      dirty = true;
+      if(cursorEl) cursorEl.className = m ? 'big' : '';
+    }
+  }, {passive:true});
+}
+
+/* grid figures open the lightbox too */
+doc.addEventListener('click', function(e){
+  var fig = e.target.closest ? e.target.closest('.fallback-grid figure') : null;
+  if(!fig) return;
+  var img = fig.querySelector('img');
+  if(!img) return;
+  var src = img.getAttribute('src');
+  for(var c=0;c<CATS.length;c++){
+    for(var i=0;i<CATS[c].photos.length;i++){
+      if(CATS[c].photos[i].src === src){ openLb(c, src); return; }
+    }
+  }
+});
+
+/* ============================================================
+   9. keyboard walking
+   ============================================================ */
+doc.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){
+    if(lb.className === 'open'){ closeLb(); return; }
+    if(mobmenu.className === 'open'){ closeMenu(); return; }
+  }
+  if(lb.className === 'open'){
+    if(e.key === 'ArrowRight'){ lbIdx = (lbIdx+1)%lbList.length; renderLb(); e.preventDefault(); }
+    if(e.key === 'ArrowLeft'){ lbIdx = (lbIdx-1+lbList.length)%lbList.length; renderLb(); e.preventDefault(); }
+    return;
+  }
+  var t = e.target;
+  if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+  var vh = win.innerHeight, step = 0;
+  if(e.key === 'ArrowDown') step = vh*0.42;
+  else if(e.key === 'ArrowUp') step = -vh*0.42;
+  else if(e.key === 'PageDown') step = vh*0.9;
+  else if(e.key === 'PageUp') step = -vh*0.9;
+  if(step !== 0){
+    e.preventDefault();
+    win.scrollBy({top:step, behavior: reduced ? 'auto' : 'smooth'});
+  }
+});
+
+/* ============================================================
+   10. menu, grids, tilt, form, nav
+   ============================================================ */
+var mobmenu = doc.getElementById('mobmenu'), burger = doc.getElementById('burger');
+function openMenu(){ mobmenu.className = 'open'; burger.setAttribute('aria-expanded','true'); doc.body.style.overflow='hidden'; }
+function closeMenu(){ mobmenu.className = ''; burger.setAttribute('aria-expanded','false'); doc.body.style.overflow=''; }
+burger.addEventListener('click', openMenu);
+doc.getElementById('mobclose').addEventListener('click', closeMenu);
+var mmLinks = mobmenu.querySelectorAll('a');
+for(var mi=0; mi<mmLinks.length; mi++) mmLinks[mi].addEventListener('click', closeMenu);
+
+var toggles = doc.querySelectorAll('.gridtoggle');
+for(var ti=0; ti<toggles.length; ti++){
+  toggles[ti].addEventListener('click', function(){
+    var g = doc.getElementById(this.getAttribute('data-grid'));
+    if(!g) return;
+    var open = g.className.indexOf('show') >= 0;
+    g.className = open ? 'fallback-grid' : 'fallback-grid show';
+    this.textContent = open
+      ? this.textContent.replace('Ocultar','Ver')
+      : this.textContent.replace('Ver','Ocultar');
+    setTimeout(buildAnchors, 340);
+  });
+}
+
+/* CSS-3D placard tilt toward the pointer */
+var tilts = doc.querySelectorAll('.tilt');
+if(!isTouch && !reduced){
+  var tiltRaf = false, lastE = null;
+  win.addEventListener('pointermove', function(e){
+    lastE = e;
+    if(tiltRaf) return;
+    tiltRaf = true;
+    requestAnimationFrame(function(){
+      tiltRaf = false;
+      var nx = (lastE.clientX/win.innerWidth - 0.5)*2;
+      var ny = (lastE.clientY/win.innerHeight - 0.5)*2;
+      for(var i=0;i<tilts.length;i++){
+        var el = tilts[i], r = el.getBoundingClientRect();
+        if(r.bottom < -150 || r.top > win.innerHeight + 150) continue;
+        var amt = parseFloat(el.getAttribute('data-tilt')) || 4;
+        el.style.transform = 'rotateY(' + (nx*amt).toFixed(2) + 'deg) rotateX(' + (-ny*amt*0.5).toFixed(2) + 'deg)';
+      }
+    });
+  }, {passive:true});
+}
+
+/* placard reveal — force-visible after 3.4s no matter what */
+var placards = doc.querySelectorAll('.placard');
+if(('IntersectionObserver' in win) && !reduced){
+  var io = new IntersectionObserver(function(entries){
+    for(var i=0;i<entries.length;i++){
+      if(entries[i].isIntersecting){
+        entries[i].target.style.opacity = 1;
+        io.unobserve(entries[i].target);
+      }
+    }
+  }, {threshold:0.05});
+  for(var pi=0; pi<placards.length; pi++){
+    placards[pi].style.opacity = 0;
+    placards[pi].style.transition = 'opacity .9s cubic-bezier(.2,.8,.2,1)';
+    io.observe(placards[pi]);
+  }
+  setTimeout(function(){
+    for(var i=0;i<placards.length;i++) placards[i].style.opacity = 1;
+  }, 3400);
+}
+
+/* form validation + success state */
+var form = doc.getElementById('bookform'), formok = doc.getElementById('formok');
+function setErr(field, on){ field.className = on ? 'field err' : 'field'; }
+form.addEventListener('submit', function(e){
+  e.preventDefault();
+  var ok = true, firstBad = null, i;
+  var checks = [
+    ['f-name', function(v){ return v.trim().length >= 2; }],
+    ['f-email', function(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }],
+    ['f-type', function(v){ return v !== ''; }],
+    ['f-msg', function(v){ return v.trim().length >= 8; }]
+  ];
+  for(i=0;i<checks.length;i++){
+    var el = doc.getElementById(checks[i][0]);
+    var good = checks[i][1](el.value);
+    setErr(el.parentNode, !good);
+    if(!good){ ok = false; if(!firstBad) firstBad = el; }
+  }
+  var ph = doc.getElementById('f-phone');
+  var phGood = ph.value.trim() === '' || ph.value.replace(/[^0-9]/g,'').length >= 7;
+  setErr(ph.parentNode, !phGood);
+  if(!phGood){ ok = false; if(!firstBad) firstBad = ph; }
+  if(!ok){ if(firstBad) firstBad.focus(); return; }
+  form.style.display = 'none';
+  formok.className = 'show';
+  setTimeout(buildAnchors, 200);
+});
+var inputs = form.querySelectorAll('input,select,textarea');
+for(var ii=0; ii<inputs.length; ii++){
+  inputs[ii].addEventListener('input', function(){ setErr(this.parentNode, false); });
+}
+
+/* smooth in-page nav */
+doc.addEventListener('click', function(e){
+  var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+  if(!a) return;
+  var id = a.getAttribute('href').slice(1);
+  if(!id) return;
+  var el = doc.getElementById(id);
+  if(!el) return;
+  e.preventDefault();
+  el.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block:'start'});
+});
+
+})();
+</script>
+<a href="index.html" style="position:fixed;left:14px;top:84px;bottom:auto;z-index:99999;padding:.6rem 1rem;border-radius:999px;background:rgba(20,17,15,.82);color:#f6f2ec;font:600 11px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 22px -8px rgba(0,0,0,.6)">&larr; All five</a>
+</body>
+</html>
